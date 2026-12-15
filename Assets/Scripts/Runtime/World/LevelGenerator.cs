@@ -10,14 +10,27 @@ namespace SlimesRevenge
             World world,
             IReadOnlyList<RectInt> rooms,
             IReadOnlyList<Vector2Int> enemyCells,
-            Vector2Int? spawnerCell
+            Vector2Int? spawnerCell,
+            RectInt? chestRoom = null
         )
         {
             World = world;
             Rooms = rooms;
             EnemyCells = enemyCells;
             SpawnerCell = spawnerCell;
+            ChestRoom = chestRoom;
         }
+
+        /// <summary>A closed 3×3 dead end with a chest in its centre; null on most levels.</summary>
+        public RectInt? ChestRoom { get; }
+
+        public Vector2Int? Chest => ChestRoom is RectInt room ? CenterOf(room) : (Vector2Int?)null;
+
+        /// <summary>The corridor cell next to the chest room; walled while a mimic lives.</summary>
+        public Vector2Int? ChestDoor =>
+            ChestRoom is RectInt room
+                ? new Vector2Int(CenterOf(room).x, room.y - 1)
+                : (Vector2Int?)null;
 
         public World World { get; }
 
@@ -138,7 +151,8 @@ namespace SlimesRevenge
                 x += size.x;
             }
 
-            var world = new World(x + 1, band + 2, TerrainType.Wall);
+            // Rows above the band leave room for a chest room on any level.
+            var world = new World(x + 1, band + 2 + ChestRise, TerrainType.Wall);
             foreach (var room in rooms)
             {
                 foreach (var cell in room.allPositionsWithin)
@@ -159,7 +173,65 @@ namespace SlimesRevenge
             var exit = LevelLayout.CenterOf(rooms[rooms.Count - 1]);
             var enemies = PlaceEnemies(rooms, level, difficulty, rng, exit, spawner);
             PlaceWater(world, rooms, level, rng, exit, spawner, enemies);
-            return new LevelLayout(world, rooms, enemies, spawner);
+            var chestRoom = PlaceChestRoom(world, rooms, level, rng);
+            return new LevelLayout(world, rooms, enemies, spawner, chestRoom);
+        }
+
+        /// <summary>Side of the closed chest room (docs/design/level-generator.md#secret-rooms-and-chests).</summary>
+        public const int ChestRoomSide = 3;
+
+        /// <summary>Chance of a chest room on a chest level, percent (balance's working 60 %).</summary>
+        public const int ChestRoomChance = 60;
+
+        private const int ChestRise = CorridorLength + ChestRoomSide;
+
+        /// <summary>
+        /// A chest level is the second level of each map from map 2: 6, 10, 14, 18 (one chest
+        /// room per map at <see cref="ChestRoomChance"/> %).
+        /// </summary>
+        public static bool IsChestLevel(int level) => level >= 6 && (level - 2) % 4 == 0;
+
+        /// <summary>
+        /// A closed 3×3 dead end above a middle room (not the entrance, exit or spawner room),
+        /// joined by a straight corridor of <see cref="CorridorLength"/> cells up from the room's
+        /// centre column. Null when the level has none.
+        /// </summary>
+        private static RectInt? PlaceChestRoom(
+            World world,
+            List<RectInt> rooms,
+            int level,
+            IRng rng
+        )
+        {
+            if (!IsChestLevel(level) || rng.Pick(100) >= ChestRoomChance)
+            {
+                return null;
+            }
+
+            var hosts = new List<int>();
+            for (var i = 1; i < rooms.Count - 1; i++)
+            {
+                if (i != rooms.Count / 2)
+                {
+                    hosts.Add(i);
+                }
+            }
+
+            var host = rooms[hosts[rng.Pick(hosts.Count)]];
+            var column = LevelLayout.CenterOf(host).x;
+            for (var step = 0; step < CorridorLength; step++)
+            {
+                world.SetTerrain(new Vector2Int(column, host.yMax + step), TerrainType.Grass);
+            }
+
+            var bottom = host.yMax + CorridorLength;
+            var chest = new RectInt(column - 1, bottom, ChestRoomSide, ChestRoomSide);
+            foreach (var cell in chest.allPositionsWithin)
+            {
+                world.SetTerrain(cell, TerrainType.Grass);
+            }
+
+            return chest;
         }
 
         /// <summary>Drinks of Water the river gives at the exit of every level.</summary>

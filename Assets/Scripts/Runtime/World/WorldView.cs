@@ -76,6 +76,12 @@ namespace SlimesRevenge
         private SpriteRenderer exitMarker;
         private SpriteRenderer spawnerMarker;
         private Spawner spawner;
+        private static readonly Color ChestColor = new Color(0.85f, 0.65f, 0.2f, 0.8f);
+        private SpriteRenderer chestMarker;
+        private RectInt? chestRoom;
+        private Vector2Int? chestCell;
+        private Vector2Int? chestDoor;
+        private Creature mimic;
 
         private void Awake()
         {
@@ -205,6 +211,11 @@ namespace SlimesRevenge
                 layout.SpawnerCell
             );
             spawner = layout.SpawnerCell != null ? new Spawner(layout.SpawnerCell.Value) : null;
+            chestRoom = layout.ChestRoom;
+            chestCell = layout.Chest;
+            chestDoor = layout.ChestDoor;
+            mimic = null;
+            PlaceTileMarker(ref chestMarker, "Chest", ChestColor, chestCell);
 
             // Enemies on the generator's cells, cycling the cast.
             var opponents = CreatureCatalog.Opponents;
@@ -257,6 +268,84 @@ namespace SlimesRevenge
         private void OnSlimeRound()
         {
             spawner?.OnSlimeRound(!turnManager.Session.IsOccupied(spawner.Cell), SpawnRoamer);
+
+            if (chestCell != null && slime != null && slime.Cell == chestCell)
+            {
+                OpenChest();
+            }
+
+            // The mimic room stays closed until the mimic is dead.
+            if (mimic != null && !mimic.IsAlive && chestDoor != null)
+            {
+                Map.SetTerrain(chestDoor.Value, TerrainType.Grass);
+                PaintCell(chestDoor.Value);
+                mimic = null;
+            }
+        }
+
+        /// <summary>
+        /// The slime steps on the chest: with the difficulty's mimic chance an enemy appears in
+        /// the closed room and the door is walled until it dies; otherwise the chest leaves a
+        /// tank of three drinks of one liquid (a placeholder until loot is designed).
+        /// </summary>
+        private void OpenChest()
+        {
+            var cell = chestCell.Value;
+            chestCell = null;
+            PlaceTileMarker(ref chestMarker, "Chest", ChestColor, null);
+            var rng = turnManager.Rng;
+            if (rng.Pick(100) < DifficultyRules.MimicChance(activeRun.Difficulty))
+            {
+                var free = new List<Vector2Int>();
+                foreach (var spot in chestRoom.Value.allPositionsWithin)
+                {
+                    if (spot != cell && !turnManager.Session.IsOccupied(spot))
+                    {
+                        free.Add(spot);
+                    }
+                }
+
+                mimic = SpawnRoamer(free[rng.Pick(free.Count)]);
+                if (mimic != null && !turnManager.Session.IsOccupied(chestDoor.Value))
+                {
+                    Map.SetTerrain(chestDoor.Value, TerrainType.Wall);
+                    PaintCell(chestDoor.Value);
+                }
+
+                ActionLog.BeginKey(TextKey.LogChestMimic);
+                ActionLog.End();
+                return;
+            }
+
+            var loot = SubstanceCatalog.Samples;
+            var kinds = new List<Substance>();
+            foreach (var sample in loot)
+            {
+                if (!(sample is Water))
+                {
+                    kinds.Add(sample);
+                }
+            }
+
+            var drink = kinds[rng.Pick(kinds.Count)];
+            Map.Floor.TryPlaceFountain(
+                cell,
+                Fountain.Tank(
+                    SubstanceCatalog.Create(drink),
+                    SubstanceCatalog.Create(drink),
+                    SubstanceCatalog.Create(drink)
+                )
+            );
+            ActionLog.BeginKey(TextKey.LogChestLoot, ActionLogPart.Substance(drink));
+            ActionLog.End();
+        }
+
+        private void PaintCell(Vector2Int cell)
+        {
+            tilemap.SetTile(
+                new Vector3Int(cell.x, cell.y, 0),
+                Map.IsTerrainWalkable(cell) ? grass : null
+            );
         }
 
         private Creature SpawnRoamer(Vector2Int cell)

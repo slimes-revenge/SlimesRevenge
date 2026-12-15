@@ -196,8 +196,13 @@ namespace SlimesRevenge.Tests
                 }
             }
 
+            var chestArea =
+                layout.ChestRoom != null
+                    ? LevelGenerator.ChestRoomSide * LevelGenerator.ChestRoomSide
+                        + LevelGenerator.CorridorLength
+                    : 0;
             Assert.AreEqual(
-                roomArea + LevelGenerator.CorridorLength * (rooms.Count - 1),
+                roomArea + LevelGenerator.CorridorLength * (rooms.Count - 1) + chestArea,
                 open,
                 $"{label}: corridors"
             );
