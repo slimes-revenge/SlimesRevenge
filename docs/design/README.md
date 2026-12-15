@@ -42,6 +42,7 @@ Written in this order: each layer depends on the one above it.
 | 14 | art-brief.md | The image-generator spec: sheet layout, palette, per-creature brief template, so another model can draw every asset | Not started |
 | 15 | tools.md | Game-design tools used here and why (spreadsheets, flow and economy modelling, level editors) | Not started |
 | 16 | [design-guard.md](design-guard.md) | Code that plays fights by the real rules and checks which builds work on which difficulty and why; agreed design rules as CI checks | Draft — first version waits for approval |
+| 17 | [player-expectations.md](player-expectations.md) | The eight components players love in any game, their order by genre, the ranking for this game, where the design work goes | Working — ranking waits for approval |
 
 ## References
 

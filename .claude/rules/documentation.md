@@ -89,7 +89,7 @@ Write the issue in the same turn you notice the finding, before you answer. Ment
 While working on a task you notice things that are not part of it: a bug, a test that never runs, a wrong doc, a rule the code breaks, a missing file. They are out of scope, so you do not fix them now, and they are not ignored either: each becomes an issue.
 
 - One issue per finding: where (`file:line`), what is wrong and what it causes, the proposed fix if you have one, and what it waits for (link the blocking issue by `#number`).
-- Labels: `bug` (wrong behaviour), `enhancement` (cleanup, refactor, new work), `documentation` (a missing or wrong note).
+- Labels: `bug` (wrong behaviour), `enhancement` (cleanup, refactor, new work), `documentation` (a missing or wrong note). A player-facing issue also gets one component label `p1:*` / `p2:*` / `p3:*` (`player-expectations` rule).
 - **Accepted debt** (kept on purpose) stays an open issue whose body starts with `**Accepted debt**`, the reason, and when to revisit.
 - **Input only an outside party can supply** (a license, a store account, a key, a third party's answer) is an issue labelled `help wanted`: who supplies it, the exact step, what waits on it.
 - Data loss (saves, serialized fields, scene references) is said in the title and named in the report every time until it is taken into work.

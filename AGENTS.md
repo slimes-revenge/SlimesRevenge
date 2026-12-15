@@ -52,6 +52,7 @@ Rules live in [`.claude/rules/`](.claude/rules/). Rules without `paths` always a
 | [`documentation`](.claude/rules/documentation.md) | `docs/`, feature notes after every turn, ADRs, `AGENTS.md`; open work, findings and questions to the user as GitHub Issues (no local plan files). |
 | [`versions`](.claude/rules/versions.md) | Packages through Renovate; the Unity version changed by hand everywhere; vendored libraries. |
 | [`repository-boundaries`](.claude/rules/repository-boundaries.md) | The repository is self-contained. |
+| [`player-expectations`](.claude/rules/player-expectations.md) | The eight components players love, their ranking for this game, `p1`/`p2`/`p3` component labels on issues, backlog audit. |
 | [`play-mode-unity`](.claude/rules/play-mode-unity.md) | Play Mode: `open -na`, never a child of the agent shell. |
 | [`testing`](.claude/rules/testing.md) | What an EditMode test must prove; cleanup; no weakened checks. |
 | [`unity`](.claude/rules/unity.md) | `.meta` files and GUIDs, scenes and prefabs, assemblies, CSharpier, sprite import. |
