@@ -76,6 +76,9 @@ namespace SlimesRevenge
         private SpriteRenderer exitMarker;
         private SpriteRenderer spawnerMarker;
         private Spawner spawner;
+        private static readonly Color ChestColor = new Color(0.85f, 0.65f, 0.2f, 0.8f);
+        private SpriteRenderer chestMarker;
+        private ChestRoom chest;
 
         private void Awake()
         {
@@ -205,6 +208,12 @@ namespace SlimesRevenge
                 layout.SpawnerCell
             );
             spawner = layout.SpawnerCell != null ? new Spawner(layout.SpawnerCell.Value) : null;
+            chest = null;
+            if (layout.ChestRoom is RectInt chestRoom)
+            {
+                chest = new ChestRoom(chestRoom, layout.Chest.Value, layout.ChestDoor.Value);
+            }
+            PlaceTileMarker(ref chestMarker, "Chest", ChestColor, layout.Chest);
 
             // Enemies on the generator's cells, cycling the cast.
             var opponents = CreatureCatalog.Opponents;
@@ -257,6 +266,59 @@ namespace SlimesRevenge
         private void OnSlimeRound()
         {
             spawner?.OnSlimeRound(!turnManager.Session.IsOccupied(spawner.Cell), SpawnRoamer);
+
+            if (chest == null)
+            {
+                return;
+            }
+
+            if (!chest.IsOpened && slime != null && slime.Cell == chest.Chest)
+            {
+                OpenChest();
+            }
+
+            if (chest.UpdateDoor(Map, turnManager.Session.IsOccupied))
+            {
+                PaintCell(chest.Door);
+            }
+        }
+
+        /// <summary>
+        /// The slime stands on the chest: a mimic (the room is closed until it dies, see
+        /// <see cref="ChestRoom.UpdateDoor"/>) or a tank of three drinks of the loot liquid.
+        /// </summary>
+        private void OpenChest()
+        {
+            PlaceTileMarker(ref chestMarker, "Chest", ChestColor, null);
+            var outcome = chest.Open(
+                turnManager.Rng,
+                activeRun.Difficulty,
+                turnManager.Session.IsOccupied,
+                SpawnRoamer,
+                out var loot
+            );
+            if (outcome == ChestOutcome.Mimic)
+            {
+                ActionLog.BeginKey(TextKey.LogChestMimic);
+                ActionLog.End();
+                return;
+            }
+
+            Map.Floor.TryPlaceFountain(
+                chest.Chest,
+                Fountain.Tank(loot, loot.Clone(), loot.Clone())
+            );
+            turnManager.RefreshFloor();
+            ActionLog.BeginKey(TextKey.LogChestLoot, ActionLogPart.Substance(loot));
+            ActionLog.End();
+        }
+
+        private void PaintCell(Vector2Int cell)
+        {
+            tilemap.SetTile(
+                new Vector3Int(cell.x, cell.y, 0),
+                Map.IsTerrainWalkable(cell) ? grass : null
+            );
         }
 
         private Creature SpawnRoamer(Vector2Int cell)

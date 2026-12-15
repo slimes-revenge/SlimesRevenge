@@ -29,6 +29,14 @@ How a campaign level is built in code. The design spec is [design/level-generato
 - Both are `Fountain`s ([puddles.md](puddles.md#фонтаны)), gathered one drink per action. They are drawn after the enemies, so a seed's rooms and enemies do not depend on them.
 - Not yet: from level 8 the river alternates Water with the run's chosen liquids (that needs the liquid choices).
 
+## Chest room
+
+- A chest level is the second level of each map from map 2 (`LevelGenerator.IsChestLevel`: 6, 10, 14, 18). On it a chest room appears with `LevelGenerator.ChestRoomChance` (60 %), so about one per map. These are working choices: the design gives "one chest room per map from map 2 at 60 %" without a level.
+- The room is a closed `ChestRoomSide` (3) square, a dead end above a middle room (never the entrance, exit or spawner room), joined by a straight corridor of 2 cells up from that room's centre column. On a chest level the world keeps `CorridorLength + ChestRoomSide` spare wall rows on top for it. Its entrance is visible; how hidden entrances are found is still open in the design.
+- The chest stands in the centre (`LevelLayout.Chest`, a gold tile). `ChestRoom` holds the rules; `WorldView` calls it at the start of each slime turn. When the slime stands on the chest it opens (`ChestRoom.Open`):
+  - with `DifficultyRules.MimicChance` (25 / 50 / 75 %) it is a mimic: an enemy from the cast appears on a free cell of the room (a stand-in until a mimic creature exists). `ChestRoom.UpdateDoor` walls the door cell (`LevelLayout.ChestDoor`) as soon as it is free and opens it once the mimic is dead or gone — no running out, no kiting. With no free cell in the room the chest gives loot instead;
+  - otherwise it leaves a tank of three drinks of one random liquid other than Water and Blood — a placeholder until loot is designed.
+
 ## Spawner
 
 - From level `Spawner.FirstLevel` (3) a level has one spawner: `LevelLayout.SpawnerCell`, the centre of the middle room (never the entrance or exit room, and never an enemy's start cell). It is marked with a purple tile.

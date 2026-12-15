@@ -546,3 +546,11 @@ MonoBehaviour:
     m_Localized: Mode
     m_Metadata:
       m_Items: []
+  - m_Id: 136
+    m_Localized: The chest is a mimic!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 137
+    m_Localized: "The chest holds {0}"
+    m_Metadata:
+      m_Items: []

@@ -96,7 +96,7 @@ Status: **Done** — in the game; **Partial** — some of it is; **Missing** —
 | Enemies per room by level and difficulty | Done | — |
 | Spawner from level 3 | Done — the Rat King and the Hive come with their enemies | — |
 | Exit and the next level; 20 levels | Done — the 5 maps and their themes come with stops and themes | — |
-| Chest rooms and mimics | Missing | #85 |
+| Chest rooms and mimics | Partial — visible chest rooms, mimic by difficulty; hidden entrances, real loot and a mimic creature open | #85 |
 | River Water at the exit; early flasks | Done | — |
 | Stops between maps | Missing | #91 |
 
