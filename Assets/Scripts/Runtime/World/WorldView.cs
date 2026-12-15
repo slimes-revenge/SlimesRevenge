@@ -74,6 +74,8 @@ namespace SlimesRevenge
         private int campaignLevel = 1;
         private readonly List<Creature> levelCreatures = new List<Creature>();
         private SpriteRenderer exitMarker;
+        private SpriteRenderer spawnerMarker;
+        private Spawner spawner;
 
         private void Awake()
         {
@@ -194,7 +196,14 @@ namespace SlimesRevenge
                 slime.PlaceOn(entrance);
             }
 
-            PlaceExitMarker(layout.Exit);
+            PlaceTileMarker(ref exitMarker, "Exit", new Color(0.25f, 0.6f, 1f, 0.6f), layout.Exit);
+            PlaceTileMarker(
+                ref spawnerMarker,
+                "Spawner",
+                new Color(0.7f, 0.25f, 0.8f, 0.6f),
+                layout.SpawnerCell
+            );
+            spawner = layout.SpawnerCell != null ? new Spawner(layout.SpawnerCell.Value) : null;
 
             // Enemies on the generator's cells, cycling the cast.
             var opponents = CreatureCatalog.Opponents;
@@ -226,6 +235,8 @@ namespace SlimesRevenge
                 turnManager.ExitCell = layout.Exit;
                 turnManager.ExitReached -= OnExitReached;
                 turnManager.ExitReached += OnExitReached;
+                turnManager.PlayerTurnBegan -= OnSlimeRound;
+                turnManager.PlayerTurnBegan += OnSlimeRound;
             }
         }
 
@@ -242,16 +253,47 @@ namespace SlimesRevenge
             FrameCamera();
         }
 
-        private void PlaceExitMarker(Vector2Int exit)
+        private void OnSlimeRound()
         {
-            if (exitMarker == null)
+            spawner?.OnSlimeRound(!turnManager.Session.IsOccupied(spawner.Cell), SpawnRoamer);
+        }
+
+        private Creature SpawnRoamer(Vector2Int cell)
+        {
+            var opponents = CreatureCatalog.Opponents;
+            if (opponents.Count == 0)
             {
-                exitMarker = new GameObject("Exit").AddComponent<SpriteRenderer>();
-                exitMarker.sortingOrder = 4;
+                return null;
+            }
+
+            var foe = SpawnFromCatalog(opponents[turnManager.Rng.Pick(opponents.Count)].Kind, cell);
+            if (foe == null)
+            {
+                return null;
+            }
+
+            DifficultyRules.ApplyTo(foe, activeRun.Difficulty);
+            levelCreatures.Add(foe);
+            turnManager.AddOccupant(foe);
+            return foe;
+        }
+
+        /// <summary>A coloured floor tile on <paramref name="cell"/>, or hidden for null.</summary>
+        private static void PlaceTileMarker(
+            ref SpriteRenderer marker,
+            string name,
+            Color color,
+            Vector2Int? cell
+        )
+        {
+            if (marker == null)
+            {
+                marker = new GameObject(name).AddComponent<SpriteRenderer>();
+                marker.sortingOrder = 4;
                 var texture = new Texture2D(1, 1) { filterMode = FilterMode.Point };
-                texture.SetPixel(0, 0, new Color(0.25f, 0.6f, 1f, 0.6f));
+                texture.SetPixel(0, 0, color);
                 texture.Apply();
-                exitMarker.sprite = Sprite.Create(
+                marker.sprite = Sprite.Create(
                     texture,
                     new Rect(0f, 0f, 1f, 1f),
                     new Vector2(0.5f, 0.5f),
@@ -259,7 +301,12 @@ namespace SlimesRevenge
                 );
             }
 
-            exitMarker.transform.position = new Vector3(exit.x + 0.5f, exit.y + 0.5f, -0.1f);
+            marker.enabled = cell != null;
+            if (cell != null)
+            {
+                var at = cell.Value;
+                marker.transform.position = new Vector3(at.x + 0.5f, at.y + 0.5f, -0.1f);
+            }
         }
 
         private void BootstrapDuel(RunConfig run)

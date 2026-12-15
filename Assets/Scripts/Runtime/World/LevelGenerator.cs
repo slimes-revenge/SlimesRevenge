@@ -9,15 +9,23 @@ namespace SlimesRevenge
         public LevelLayout(
             World world,
             IReadOnlyList<RectInt> rooms,
-            IReadOnlyList<Vector2Int> enemyCells
+            IReadOnlyList<Vector2Int> enemyCells,
+            Vector2Int? spawnerCell
         )
         {
             World = world;
             Rooms = rooms;
             EnemyCells = enemyCells;
+            SpawnerCell = spawnerCell;
         }
 
         public World World { get; }
+
+        /// <summary>
+        /// From level <see cref="Spawner.FirstLevel"/>: the centre of the middle room, never the
+        /// entrance or exit room. Null on earlier levels.
+        /// </summary>
+        public Vector2Int? SpawnerCell { get; }
 
         /// <summary>Where enemies start: none in the entrance room, a per-room count elsewhere.</summary>
         public IReadOnlyList<Vector2Int> EnemyCells { get; }
@@ -144,14 +152,22 @@ namespace SlimesRevenge
                 world.SetTerrain(cell, TerrainType.Grass);
             }
 
-            return new LevelLayout(world, rooms, PlaceEnemies(rooms, level, difficulty, rng));
+            Vector2Int? spawner =
+                level >= Spawner.FirstLevel
+                    ? LevelLayout.CenterOf(rooms[rooms.Count / 2])
+                    : (Vector2Int?)null;
+            var exit = LevelLayout.CenterOf(rooms[rooms.Count - 1]);
+            var enemies = PlaceEnemies(rooms, level, difficulty, rng, exit, spawner);
+            return new LevelLayout(world, rooms, enemies, spawner);
         }
 
         private static List<Vector2Int> PlaceEnemies(
             List<RectInt> rooms,
             int level,
             Difficulty difficulty,
-            IRng rng
+            IRng rng,
+            Vector2Int exit,
+            Vector2Int? spawner
         )
         {
             var (min, max) = EnemiesPerRoom(level, difficulty);
@@ -161,8 +177,8 @@ namespace SlimesRevenge
                 var free = new List<Vector2Int>();
                 foreach (var cell in rooms[i].allPositionsWithin)
                 {
-                    // The exit (centre of the last room) stays free.
-                    if (i < rooms.Count - 1 || cell != LevelLayout.CenterOf(rooms[i]))
+                    // The exit and the spawner stay free.
+                    if (cell != exit && cell != spawner)
                     {
                         free.Add(cell);
                     }
