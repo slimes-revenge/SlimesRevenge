@@ -392,8 +392,14 @@ namespace SlimesRevenge
 
         public static event Action Changed;
 
-        /// <summary>Bumps when the entry list is cleared or a leading entry is trimmed — UI must full-rebuild.</summary>
+        /// <summary>Bumps when the entry list is cleared — UI must full-rebuild.</summary>
         public static int Generation { get; private set; }
+
+        /// <summary>
+        /// Leading entries dropped past <see cref="Capacity"/> since the start, never reset:
+        /// a view removes that many of its oldest rows instead of rebuilding.
+        /// </summary>
+        public static int TrimmedTotal { get; private set; }
 
         public static IReadOnlyList<ActionLogEntry> Entries => entries;
 
@@ -427,7 +433,7 @@ namespace SlimesRevenge
                 var removed = entries[0];
                 entries.RemoveAt(0);
                 open.Remove(removed);
-                Generation++;
+                TrimmedTotal++;
             }
 
             Changed?.Invoke();
