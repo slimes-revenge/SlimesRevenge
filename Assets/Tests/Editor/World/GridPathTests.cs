@@ -89,6 +89,28 @@ namespace SlimesRevenge.Tests
         }
 
         [Test]
+        public void NearestGoalBehindAWall_LosesToAFartherGoalWithAShorterRoute()
+        {
+            // Wall on x = 1 for y 0..8: the goal two cells away needs an 8-step detour
+            // over the top, the goal four cells away is a straight 4-step walk.
+            var world = World.CreateGrass(10);
+            var start = new Vector2Int(0, 5);
+            var behindWall = new Vector2Int(2, 5);
+            var open = new Vector2Int(0, 9);
+            var blocked = new HashSet<Vector2Int>();
+            for (var y = 0; y <= 8; y++)
+            {
+                blocked.Add(new Vector2Int(1, y));
+            }
+
+            var path = GridPath.Find(world, start, new[] { behindWall, open }, blocked.Contains);
+
+            Assert.IsNotNull(path);
+            Assert.AreEqual(open, path[path.Count - 1]);
+            Assert.AreEqual(4, path.Count);
+        }
+
+        [Test]
         public void DuelDist5_Speed2Walk_LandsAtChebyshev3()
         {
             var world = new World(RunConfig.DuelWidth, RunConfig.DuelHeight, TerrainType.Grass);
