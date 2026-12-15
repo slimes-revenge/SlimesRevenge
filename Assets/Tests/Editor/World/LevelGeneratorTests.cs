@@ -61,6 +61,8 @@ namespace SlimesRevenge.Tests
         }
 
         [TestCase(1, Difficulty.Easy, 1, 1)]
+        [TestCase(4, Difficulty.Easy, 1, 1)]
+        [TestCase(5, Difficulty.Hard, 2, 3)]
         [TestCase(4, Difficulty.Normal, 1, 2)]
         [TestCase(4, Difficulty.Hard, 1, 2)]
         [TestCase(5, Difficulty.Easy, 1, 2)]
