@@ -54,9 +54,18 @@ namespace SlimesRevenge
             ApplyAppearance();
         }
 
+        /// <summary>Units the slime starts a campaign with.</summary>
+        public const int StartingUnits = 6;
+
+        /// <summary>
+        /// The level-1 kit: the slime starts with Water only (docs/design/progression.md#mechanic-ladder).
+        /// </summary>
         public static void FillStarting(Volume volume)
         {
-            volume.Fill(new Water(), new Water(), new Oil(), new Poison(), new Acid(), new Lava());
+            for (var i = 0; i < StartingUnits; i++)
+            {
+                volume.Add(new Water());
+            }
         }
 
         private void Awake()

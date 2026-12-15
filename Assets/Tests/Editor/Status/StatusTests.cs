@@ -115,6 +115,7 @@ namespace SlimesRevenge.Tests
         public void Oil_AppliesInstabilityAndFlammable_ForThreeTurns()
         {
             var slime = Spawn<Slime>(Vector2Int.zero);
+            slime.Volume.Add(new Oil());
             var dog = TestCreatures.Aggressive(spawned, Vector2Int.right);
             Assert.AreEqual(2, dog.Speed);
             Assert.IsTrue(Combat.Attack(slime, dog, new Oil()));
@@ -132,6 +133,7 @@ namespace SlimesRevenge.Tests
         {
             var origin = new Vector2Int(4, 4);
             var player = Spawn<Slime>(new Vector2Int(4, 0));
+            player.Volume.Add(new Oil());
             var cat = TestCreatures.Passive(spawned, origin);
             var session = SessionFactory.WithControlled(World.CreateGrass(), player, cat);
             Assert.IsTrue(Combat.Attack(player, cat, new Oil()));
@@ -265,6 +267,18 @@ namespace SlimesRevenge.Tests
         private void AssertDogSurvives(Substance substance, int expectedHitPoints)
         {
             var player = Spawn<Slime>(new Vector2Int(1, 1));
+            // A mixed body with Lava on the edge: a Water edge would wet the biting dog and
+            // wash the status off, which is not what this test is about.
+            player.Volume.Clear();
+            player.Volume.Fill(
+                new Water(),
+                new Water(),
+                new Oil(),
+                new Poison(),
+                new Acid(),
+                new Lava()
+            );
+            player.RefreshVolumeStatuses();
             var dog = TestCreatures.Aggressive(spawned, new Vector2Int(2, 1));
             var turns = SpawnObject("Turns").AddComponent<TurnManager>();
             turns.Rng = new FixedRng();
