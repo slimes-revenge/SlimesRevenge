@@ -27,4 +27,5 @@ Knowledge notes about the game and the code.
 
 ## Project
 
+- [unity-mcp.md](unity-mcp.md) — MCP for Unity: an Editor bridge for MCP clients, how its server is started (HTTP `127.0.0.1:8080/mcp` or stdio), what reaches builds.
 - [ci.md](ci.md) — GitHub Actions (temporarily off on pull requests): EditMode tests, the CSharpier format check, mobile builds on PRs to `main`.
