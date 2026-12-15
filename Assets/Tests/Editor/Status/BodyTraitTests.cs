@@ -62,6 +62,17 @@ namespace SlimesRevenge.Tests
         }
 
         [Test]
+        public void ThreeBloodOfFive_IsBloodAffinity_InASmallBody()
+        {
+            // Affinity is a share of the current volume, not of capacity: a small body gets it easily.
+            var volume = new Volume();
+            volume.Fill(new Water(), new Water(), new Blood(), new Blood(), new Blood());
+
+            Assert.IsTrue(volume.TryDominant(out var dominant));
+            Assert.IsInstanceOf<Blood>(dominant);
+        }
+
+        [Test]
         public void SixOfTen_IsDominant()
         {
             var volume = new Volume();

@@ -58,7 +58,7 @@ Breakdowns of games the design borrows ideas from (mechanics in spirit, never co
 So the design starts from facts, not from memory (checked against the code on 2026-11-25):
 
 - **Slime:** volume of up to `Volume.Capacity` units of liquid; volume is life (`IsAlive` while units > 0). Starts with 2 Water, Oil, Poison, Acid, Lava. Speed 1.
-- **Liquids:** Water, Oil, Poison, Acid, Blood, Lava, Mercury. Each has a strike effect and a puddle effect; a liquid at ≥ 80% of the volume gives a dominance perk ([slime-dominance.md](../slime-dominance.md), [status-effects.md](../status-effects.md)).
+- **Liquids:** Water, Oil, Poison, Acid, Blood, Lava, Mercury. Each has a strike effect and a puddle effect; a liquid at ≥ 60% of the current volume gives a dominance perk ([slime-dominance.md](../slime-dominance.md), [status-effects.md](../status-effects.md)).
 - **Actions:** move one cell (8 directions); Attack an adjacent creature by spending one unit of a chosen liquid; Mess — pour one unit as a puddle on the own cell; Collect a puddle from the own cell; Devour a corpse (takes as many turns as the corpse has units) ([cell-menu.md](../cell-menu.md)).
 - **Not in the game:** ranged spit, traps beyond a puddle, fountains, capacity growth, a room generator (maps are a fixed 10×10 grass field and a 15×5 duel strip).
 - **Enemies:** Bat (Vampirism, 2 Blood) and five placeholders — Mushroom, Undine, Cactus, Mandragora, Eye — each 5 HP, 1 Water, no abilities. Rat, Cat, Dog, Scorpion are retired from the roster but kept in code and tests ([creatures.md](../creatures.md), [behavior.md](../behavior.md)).

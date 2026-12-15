@@ -19,7 +19,7 @@ The slime's body: volume is life and ammunition.
 
 **Agreed** (2026-11-26).
 
-- A liquid that makes up **at least 60 % of the slime's current volume** (not of its capacity) gives its affinity. The code still uses 80 % ([slime-dominance.md](../slime-dominance.md)); it changes when the design is built.
+- A liquid that makes up **at least 60 % of the slime's current volume** (not of its capacity) gives its affinity (`Volume.DominantPercent`, [slime-dominance.md](../slime-dominance.md)). A small body reaches it easily: 3 Blood in a 5-unit body is already Blood affinity.
 - The affinity structure must be worked out for every liquid ([substances.md](substances.md#roles-of-a-liquid)). Affinity changes action points: heavy liquids slow the slime ([turn-structure.md](turn-structure.md#action-points)).
 
 ## Capacity over a run
