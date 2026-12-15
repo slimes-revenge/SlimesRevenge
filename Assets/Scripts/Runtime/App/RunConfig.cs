@@ -9,7 +9,7 @@ namespace SlimesRevenge
 {
     public enum RunKind
     {
-        /// <summary>10×10 grass with the full creature cast (former default Game scene).</summary>
+        /// <summary>A generated campaign level (<see cref="LevelGenerator"/>).</summary>
         Campaign,
         Duel,
     }

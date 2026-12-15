@@ -20,6 +20,7 @@ Knowledge notes about the game and the code.
 - [cell-menu.md](cell-menu.md) — the cell action menu.
 - [softcore-revive.md](softcore-revive.md) — defeat in Hardcore vs Softcore, what a revive restores.
 - [difficulty.md](difficulty.md) — Easy / Normal / Hard for a campaign run and what each changes.
+- [level-generator.md](level-generator.md) — how a campaign level is built: a chain of rooms and corridors, sized by level and difficulty.
 
 ## Architecture
 
