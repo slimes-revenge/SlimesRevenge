@@ -49,8 +49,8 @@ Status: **Done** — in the game; **Partial** — some of it is; **Missing** —
 | Corpses digest into body units; hits free room, drinking refills | Done | — |
 | Poured liquid stays until taken; the slime's own puddle has no effect | Done | — |
 | Softcore spawn pool with unlimited Water; Iron Man reserve fountain | Partial — 5 Water on the death cell | #116 |
-| Fountains: flasks and tanks | Done — placed by the river and flasks (#115) | — |
-| River refills the body; a flask on levels 1–2 | Missing | #115 |
+| Fountains: flasks and tanks | Done | — |
+| River refills the body; a flask on levels 1–2 | Done — 6 Water by the exit each level; the river's other liquids from level 8 wait for liquid choices | — |
 
 ## substances.md
 
@@ -97,7 +97,7 @@ Status: **Done** — in the game; **Partial** — some of it is; **Missing** —
 | Spawner from level 3 | Done — the Rat King and the Hive come with their enemies | — |
 | Exit and the next level; 20 levels | Done — the 5 maps and their themes come with stops and themes | — |
 | Chest rooms and mimics | Missing | #85 |
-| River Water at the exit; early flasks | Missing | #115 |
+| River Water at the exit; early flasks | Done | — |
 | Stops between maps | Missing | #91 |
 
 ## curios.md
