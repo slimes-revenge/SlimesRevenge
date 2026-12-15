@@ -1,0 +1,5 @@
+<!-- CreaturePolicyGraphs builds Behavior graphs through reflection on internal
+     Unity.Behavior members; keep the whole assembly so the managed linker cannot strip them. -->
+<linker>
+  <assembly fullname="Unity.Behavior" preserve="all" />
+</linker>
