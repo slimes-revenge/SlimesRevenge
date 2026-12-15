@@ -221,7 +221,7 @@ namespace SlimesRevenge
                 return false;
             }
 
-            if (!Session.World.Floor.TryCollectPuddle(player.Cell, out var substance))
+            if (!Session.World.Floor.TryGather(player.Cell, out var substance))
             {
                 return false;
             }

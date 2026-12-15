@@ -6,7 +6,13 @@ namespace SlimesRevenge
 
         public bool IsVisible(CellMenuContext context)
         {
-            if (context?.Actor == null || !context.IsActorCell || context.Puddle == null)
+            if (context?.Actor == null || !context.IsActorCell)
+            {
+                return false;
+            }
+
+            var fountain = context.Turns?.Session?.World.Floor.GetFountain(context.Cell);
+            if (context.Puddle == null && fountain == null)
             {
                 return false;
             }

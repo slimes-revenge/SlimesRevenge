@@ -9,6 +9,49 @@ namespace SlimesRevenge
             new Dictionary<Vector2Int, Puddle>();
         private readonly Dictionary<Vector2Int, List<Creature>> corpses =
             new Dictionary<Vector2Int, List<Creature>>();
+        private readonly Dictionary<Vector2Int, Fountain> fountains =
+            new Dictionary<Vector2Int, Fountain>();
+
+        public Fountain GetFountain(Vector2Int cell)
+        {
+            return fountains.TryGetValue(cell, out var fountain) ? fountain : null;
+        }
+
+        /// <summary>One fountain per cell; an empty one is not placed.</summary>
+        public bool TryPlaceFountain(Vector2Int cell, Fountain fountain)
+        {
+            if (fountain == null || fountain.IsEmpty || fountains.ContainsKey(cell))
+            {
+                return false;
+            }
+
+            fountains[cell] = fountain;
+            return true;
+        }
+
+        /// <summary>
+        /// Gather on <paramref name="cell"/>: a puddle first, otherwise one drink from a fountain
+        /// (removed when it runs dry).
+        /// </summary>
+        public bool TryGather(Vector2Int cell, out Substance substance)
+        {
+            if (TryCollectPuddle(cell, out substance))
+            {
+                return true;
+            }
+
+            if (!fountains.TryGetValue(cell, out var fountain) || !fountain.TryDrink(out substance))
+            {
+                return false;
+            }
+
+            if (fountain.IsEmpty)
+            {
+                fountains.Remove(cell);
+            }
+
+            return true;
+        }
 
         public Puddle GetPuddle(Vector2Int cell)
         {
