@@ -39,6 +39,9 @@ namespace SlimesRevenge
         /// <summary>Campaign difficulty; a duel keeps the default.</summary>
         public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
 
+        /// <summary>Campaign death mode, fixed for the run; a duel is always Iron Man.</summary>
+        public GameMode Mode { get; private set; } = GameMode.IronMan;
+
         /// <summary>
         /// Cloned substance units for duel slime (length = <see cref="LoadoutSlots"/>).
         /// Null for campaign — slime keeps <see cref="Slime.FillStarting"/>.
@@ -47,7 +50,10 @@ namespace SlimesRevenge
 
         public static bool HasPending => pending != null;
 
-        public static void SetCampaign(Difficulty difficulty = Difficulty.Normal)
+        public static void SetCampaign(
+            Difficulty difficulty = Difficulty.Normal,
+            GameMode mode = GameMode.Softcore
+        )
         {
             pending = new RunConfig
             {
@@ -55,6 +61,7 @@ namespace SlimesRevenge
                 Opponent = CreatureKind.Slime,
                 Loadout = null,
                 Difficulty = difficulty,
+                Mode = mode,
             };
 #if UNITY_EDITOR
             EditorPersistSession();
@@ -225,6 +232,8 @@ namespace SlimesRevenge
 
             sb.Append('|');
             sb.Append(config.Difficulty);
+            sb.Append('|');
+            sb.Append(config.Mode);
             return sb.ToString();
         }
 
@@ -266,12 +275,18 @@ namespace SlimesRevenge
                 difficulty = Difficulty.Normal;
             }
 
+            if (parts.Length < 5 || !Enum.TryParse(parts[4], out GameMode mode))
+            {
+                mode = kind == RunKind.Campaign ? GameMode.Softcore : GameMode.IronMan;
+            }
+
             return new RunConfig
             {
                 Kind = kind,
                 Opponent = opponent,
                 Loadout = loadout,
                 Difficulty = difficulty,
+                Mode = mode,
             };
         }
 

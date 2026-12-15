@@ -6,7 +6,7 @@ using UnityEngine.UI;
 namespace SlimesRevenge
 {
     /// <summary>
-    /// Hardcore defeat screen: title + return to Main. Softcore can skip this via TurnManager hooks.
+    /// End-of-run screen (an Iron Man defeat, or the run complete): title + return to Main.
     /// </summary>
     public sealed class GameOverScreen : MonoBehaviour
     {

@@ -62,4 +62,4 @@ So the design starts from facts, not from memory (checked against the code on 20
 - **Actions:** move one cell (8 directions); Attack an adjacent creature by spending one unit of a chosen liquid; Mess — pour one unit as a puddle on the own cell; Collect a puddle from the own cell; Devour a corpse (takes as many turns as the corpse has units) ([cell-menu.md](../cell-menu.md)).
 - **Not in the game:** ranged spit, traps beyond a puddle, fountains, capacity growth, a room generator (maps are a fixed 10×10 grass field and a 15×5 duel strip).
 - **Enemies:** Bat (Vampirism, 2 Blood) and five placeholders — Mushroom, Undine, Cactus, Mandragora, Eye — each 5 HP, 1 Water, no abilities. Rat, Cat, Dog, Scorpion are retired from the roster but kept in code and tests ([creatures.md](../creatures.md), [behavior.md](../behavior.md)).
-- **Modes:** campaign and duel; Hardcore only in practice ([softcore-revive.md](../softcore-revive.md)).
+- **Modes:** campaign and duel; a campaign is Softcore by default, Iron Man is chosen at a new game, a duel ends on a defeat ([softcore-revive.md](../softcore-revive.md)).

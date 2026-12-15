@@ -14,7 +14,7 @@ Slime hits Dog with Oil
 
 Headline без отступа (вещество в заголовке — кликабельная ссылка); details с отступом. Дублирующей detail-строки с именем вещества нет. Клики по субстанции/статусу → `PopupHost`. `Dump()` — тот же plain text.
 
-При старте `WorldView`: `ActionLog.Clear` + `AnnounceRunStarted` — дуэль: `Duel started`; кампания: `Campaign started in {Hardcore|Softcore} mode`. Кнопка ▾/▴ поверх первой строки сворачивает лог до последнего headline без details.
+При старте `WorldView`: `ActionLog.Clear` + `AnnounceRunStarted` — дуэль: `Duel started`; кампания: `Campaign started in {Softcore|Iron Man} mode`, затем `Level 1`. Кнопка ▾/▴ поверх первой строки сворачивает лог до последнего headline без details.
 
 Ответный удар остаётся **в той же группе**, что и удар:
 

@@ -32,7 +32,7 @@ namespace SlimesRevenge.Tests.Duels.Corridor.OneUnit
             Assert.IsFalse(duel.Slime.IsAlive);
             Assert.IsTrue(duel.Turns.IsGameOver);
 
-            // Player turns stop on hardcore defeat; DoT on the enemy still ticks on its own turns.
+            // Player turns stop on an Iron Man defeat; DoT on the enemy still ticks on its own turns.
             for (var i = 0; i < 3; i++)
             {
                 if (!duel.Enemy.IsAlive)

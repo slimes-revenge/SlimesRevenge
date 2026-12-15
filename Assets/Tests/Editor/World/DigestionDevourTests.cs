@@ -25,7 +25,7 @@ namespace SlimesRevenge.Tests
             }
 
             spawned.Clear();
-            GameSettings.Mode = GameMode.Hardcore;
+            GameSettings.Mode = GameMode.IronMan;
         }
 
         [Test]
