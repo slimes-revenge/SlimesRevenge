@@ -21,6 +21,8 @@ Personality focus — `CreatureTurnContext.Player` — **nullable**. Без иг
 
 Графы: `CreaturePolicyGraphs`. Условия смотрят на `CreatureTurnContext.Player` (слайм; может быть `null`).
 
+Графы собираются рефлексией по internal-членам Unity.Behavior (`BranchingConditionComposite`, `SequenceComposite`, `BehaviorGraphModule`, поля `Graphs`, `Root`, `Graph`). Если обновление пакета убрало или переименовало член, `CreaturePolicyGraphs.Require*` бросает `InvalidOperationException` с его именем, и тест `CreaturePolicyGraphsReflectionTests` падает — мобы не остаются молча без графа. `Assets/link.xml` сохраняет сборку `Unity.Behavior` целиком, чтобы линкер не вырезал эти члены в билде.
+
 | Personality | Кто | К слайму | Аггро после контакта |
 | --- | --- | --- | --- |
 | **Aggressive** | Mushroom, Undine, Cactus, Mandragora, Eye (умолчание `Creature.Personality`); отставной Dog | Всегда враждебен: в vision — **Chase**, вплотную — **Attack**. Вне vision — **WanderOrIdle** (может постоять или отойти). | **Липкий.** Сама бежит на слайма; отошёл — догоняет и кусает до конца (отставной Dog со Speed 2 догоняет слайма со Speed 1). |

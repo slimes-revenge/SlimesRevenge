@@ -9,18 +9,39 @@ namespace SlimesRevenge
     /// <summary>
     /// Builds turn-based Unity Behavior graphs (select → intent) for creature personalities.
     /// Uses reflection because BranchingConditionComposite / SequenceComposite are internal.
+    /// A member the package no longer has throws <see cref="InvalidOperationException"/>
+    /// naming it: a silent null would leave every mob without a working graph.
     /// </summary>
     public static class CreaturePolicyGraphs
     {
+        private const BindingFlags AnyInstance =
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
         private static readonly object Gate = new object();
         private static BehaviorGraph aggressive;
         private static BehaviorGraph cowardly;
         private static BehaviorGraph passive;
 
-        private static Type BranchType =>
-            typeof(BehaviorGraph).Assembly.GetType("Unity.Behavior.BranchingConditionComposite");
-        private static Type SequenceType =>
-            typeof(BehaviorGraph).Assembly.GetType("Unity.Behavior.SequenceComposite");
+        private static Type BranchType => RequireType("Unity.Behavior.BranchingConditionComposite");
+        private static Type SequenceType => RequireType("Unity.Behavior.SequenceComposite");
+
+        public static Type RequireType(string fullName) =>
+            typeof(BehaviorGraph).Assembly.GetType(fullName) ?? throw Missing("type", fullName);
+
+        public static PropertyInfo RequireProperty(Type type, string name) =>
+            type.GetProperty(name, AnyInstance) ?? throw Missing("property", $"{type.Name}.{name}");
+
+        public static FieldInfo RequireField(Type type, string name) =>
+            type.GetField(name, AnyInstance) ?? throw Missing("field", $"{type.Name}.{name}");
+
+        public static MethodInfo RequireMethod(Type type, string name) =>
+            type.GetMethod(name, AnyInstance) ?? throw Missing("method", $"{type.Name}.{name}");
+
+        private static InvalidOperationException Missing(string kind, string name) =>
+            new InvalidOperationException(
+                $"Unity.Behavior has no {kind} '{name}'. The package changed its internals; "
+                    + "update CreaturePolicyGraphs before using this package version."
+            );
 
         public static BehaviorGraph For(CreaturePersonality personality)
         {
@@ -36,13 +57,7 @@ namespace SlimesRevenge
         public static void BindOwner(BehaviorGraph graph, GameObject owner)
         {
             var module = RootModule(graph);
-            module
-                ?.GetType()
-                .GetProperty(
-                    "GameObject",
-                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-                )
-                ?.SetValue(module, owner);
+            RequireProperty(module.GetType(), "GameObject").SetValue(module, owner);
         }
 
         private static void EnsureBuilt()
@@ -131,10 +146,11 @@ namespace SlimesRevenge
         )
         {
             var branch = Activator.CreateInstance(BranchType, nonPublic: true);
-            BranchType.GetProperty("RequiresAllConditions")?.SetValue(branch, requireAll);
-            BranchType.GetProperty("Conditions")?.SetValue(branch, new List<Condition>(conditions));
-            BranchType.GetField("True")?.SetValue(branch, ifTrue);
-            BranchType.GetField("False")?.SetValue(branch, ifFalse);
+            RequireProperty(BranchType, "RequiresAllConditions").SetValue(branch, requireAll);
+            RequireProperty(BranchType, "Conditions")
+                .SetValue(branch, new List<Condition>(conditions));
+            RequireField(BranchType, "True").SetValue(branch, ifTrue);
+            RequireField(BranchType, "False").SetValue(branch, ifFalse);
 
             var composite = (Composite)branch;
             if (ifTrue != null)
@@ -166,30 +182,15 @@ namespace SlimesRevenge
         {
             var graph = ScriptableObject.CreateInstance<BehaviorGraph>();
             graph.hideFlags = HideFlags.HideAndDontSave;
-            var moduleType = typeof(BehaviorGraph).Assembly.GetType(
-                "Unity.Behavior.BehaviorGraphModule"
-            );
+            var moduleType = RequireType("Unity.Behavior.BehaviorGraphModule");
             var module = Activator.CreateInstance(moduleType, nonPublic: true);
-            moduleType
-                .GetField(
-                    "Root",
-                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-                )
-                ?.SetValue(module, root);
+            RequireField(moduleType, "Root").SetValue(module, root);
 
-            var graphsField = typeof(BehaviorGraph).GetField(
-                "Graphs",
-                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public
-            );
-            var list = graphsField.GetValue(graph);
-            list.GetType().GetMethod("Add")?.Invoke(list, new[] { module });
+            var list = (System.Collections.IList)
+                RequireField(typeof(BehaviorGraph), "Graphs").GetValue(graph);
+            list.Add(module);
 
-            moduleType
-                .GetMethod(
-                    "InitializeNodes",
-                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
-                )
-                ?.Invoke(module, null);
+            RequireMethod(moduleType, "InitializeNodes").Invoke(module, null);
 
             WireConditionGraphs(root, module);
             return graph;
@@ -205,21 +206,15 @@ namespace SlimesRevenge
             if (BranchType.IsInstanceOfType(node))
             {
                 var conditions =
-                    BranchType.GetProperty("Conditions")?.GetValue(node) as IList<Condition>;
-                if (conditions != null)
+                    (IList<Condition>)RequireProperty(BranchType, "Conditions").GetValue(node);
+                var graphField = RequireField(typeof(Condition), "Graph");
+                foreach (var condition in conditions)
                 {
-                    var graphField = typeof(Condition).GetField(
-                        "Graph",
-                        BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public
-                    );
-                    foreach (var condition in conditions)
-                    {
-                        graphField?.SetValue(condition, module);
-                    }
+                    graphField.SetValue(condition, module);
                 }
 
-                WireConditionGraphs(BranchType.GetField("True")?.GetValue(node) as Node, module);
-                WireConditionGraphs(BranchType.GetField("False")?.GetValue(node) as Node, module);
+                WireConditionGraphs((Node)RequireField(BranchType, "True").GetValue(node), module);
+                WireConditionGraphs((Node)RequireField(BranchType, "False").GetValue(node), module);
             }
 
             if (node is Composite composite)
@@ -233,12 +228,11 @@ namespace SlimesRevenge
 
         private static object RootModule(BehaviorGraph graph)
         {
-            var graphsField = typeof(BehaviorGraph).GetField(
-                "Graphs",
-                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public
-            );
-            var list = graphsField?.GetValue(graph) as System.Collections.IList;
-            return list is { Count: > 0 } ? list[0] : null;
+            var list = (System.Collections.IList)
+                RequireField(typeof(BehaviorGraph), "Graphs").GetValue(graph);
+            return list.Count > 0
+                ? list[0]
+                : throw new InvalidOperationException("Behavior graph has no module.");
         }
     }
 }
