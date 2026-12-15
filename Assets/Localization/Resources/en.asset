@@ -506,3 +506,15 @@ MonoBehaviour:
     m_Localized: Mobs ignore you until you strike or they are drawn into combat.
     m_Metadata:
       m_Items: []
+  - m_Id: 126
+    m_Localized: Exit to the menu? This run will end.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127
+    m_Localized: Exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 128
+    m_Localized: Keep playing
+    m_Metadata:
+      m_Items: []

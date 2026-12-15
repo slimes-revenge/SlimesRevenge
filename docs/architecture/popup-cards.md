@@ -49,7 +49,7 @@ flowchart TD
 
 - Один хост на сессию (`PopupHost.Ensure()` / `Instance`; bootstrap из `WorldView`, иначе создаётся при первом клике из лога/Info).
 - `Push` / `Back` / `Close`: кнопка Back делает **один** pop; пустой стек → скрыть canvas. Стек карточек без лимита.
-- **`Dim`** (по умолчанию `false`): на каждой отрисовке (`Refresh`) dim включается/выключается одним флагом. Info/лог оставляют `false` — мир и лог кликабельны. Choice-blocking сценарий: `host.Dim = true` до/во время показа.
+- **`Dim`** (по умолчанию `false`): на каждой отрисовке (`Refresh`) dim включается/выключается одним флагом. Info/лог оставляют `false` — мир и лог кликабельны. Choice-blocking сценарий: `host.Dim = true` до/во время показа. `Close` (и `Back`, опустошивший стек) сбрасывает `Dim` в `false`: dim принадлежит стеку, который его попросил, и следующая Info-карточка не откроется затемнённой.
 - Клик по dim (когда включён) = `Back`. `BlocksInput` следует за `Dim`.
 - Отдельный всегда-включённый dim у `CellMenu` / Game Over — свои оболочки выбора, не `PopupHost`.
 - `sortingOrder` хоста выше CellMenu (220 vs 200), чтобы карточки перекрывали меню действий.
@@ -90,6 +90,7 @@ IconCatalog.RegisterStatus(typeof(Frozen), "Icons/status_frozen");
 | `CellMenu.ShowInfoPanel` | `CreatureCard` / `SubstanceCard` |
 | `ActionLogLinkRouter` | `StatusCard` / `SubstanceCard` |
 | Иконки на карточках | вложенные карточки |
+| `ExitHud` (кнопка «Меню») | `ExitConfirmCard.Open`: закрывает стек, `Dim = true`, вопрос «Выйти в меню? Этот забег закончится.» — «Выйти» / «Играть дальше». Выход из забега одним тапом невозможен. |
 
 `PlayerInput` блокируется при `PopupHost.BlocksInput`.
 

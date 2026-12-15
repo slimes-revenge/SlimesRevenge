@@ -506,3 +506,15 @@ MonoBehaviour:
     m_Localized: Враги не замечают вас, пока вы не ударите или не втянете их в бой.
     m_Metadata:
       m_Items: []
+  - m_Id: 126
+    m_Localized: Выйти в меню? Этот забег закончится.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 127
+    m_Localized: Выйти
+    m_Metadata:
+      m_Items: []
+  - m_Id: 128
+    m_Localized: Играть дальше
+    m_Metadata:
+      m_Items: []

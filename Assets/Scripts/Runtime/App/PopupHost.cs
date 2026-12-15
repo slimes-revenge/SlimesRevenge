@@ -125,9 +125,11 @@ namespace SlimesRevenge
             Refresh();
         }
 
+        /// <summary>Empties the stack; the dim belongs to the stack that asked for it.</summary>
         public void Close()
         {
             stack.Clear();
+            dim = false;
             if (canvas != null)
             {
                 canvas.enabled = false;
