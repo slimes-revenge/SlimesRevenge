@@ -209,6 +209,7 @@ namespace SlimesRevenge.Tests
         {
             var scorpion = Spawn<Scorpion>();
             var slime = Spawn<Slime>();
+            slime.Volume.Add(new Poison());
             Assert.IsTrue(Combat.Attack(slime, scorpion, new Poison()));
             Assert.AreEqual(3, scorpion.HitPoints);
             Assert.IsNull(scorpion.FindStatus<Poisoned>());

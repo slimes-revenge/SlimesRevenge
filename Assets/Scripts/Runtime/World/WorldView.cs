@@ -330,10 +330,9 @@ namespace SlimesRevenge
                 slime.Face(foeCell);
                 slime.ApplyAppearance();
             }
+            // A duel is Iron Man: no revive is bound.
             if (turnManager != null && slime != null && foe != null)
             {
-                turnManager.TrySoftcoreContinue = () =>
-                    SoftcoreRevive.TryContinue(turnManager, slime, Map);
                 turnManager.Bind(Map, slime, foe);
             }
         }

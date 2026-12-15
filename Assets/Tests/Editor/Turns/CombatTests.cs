@@ -24,15 +24,15 @@ namespace SlimesRevenge.Tests
         }
 
         [Test]
-        public void SlimeStartingKinds_IncludeLava()
+        public void SlimeStartingKinds_AreWaterOnly()
         {
             var volume = new Volume();
             Slime.FillStarting(volume);
             var kinds = volume.UniqueKinds();
 
-            Assert.AreEqual(6, volume.UnitCount);
-            Assert.AreEqual(5, kinds.Count);
-            Assert.IsTrue(kinds.Any(kind => kind is Lava));
+            Assert.AreEqual(Slime.StartingUnits, volume.UnitCount);
+            Assert.AreEqual(1, kinds.Count);
+            Assert.IsTrue(kinds.All(kind => kind is Water));
         }
 
         [Test]
@@ -58,6 +58,7 @@ namespace SlimesRevenge.Tests
         public void OneAcid_KillsRatThroughDoT()
         {
             var slime = Spawn<Slime>(new Vector2Int(1, 1));
+            slime.Volume.Add(new Acid());
             var rat = Spawn<Rat>(new Vector2Int(2, 1));
             Assert.IsTrue(Combat.Attack(slime, rat, new Acid()));
             Assert.AreEqual(2, rat.HitPoints);

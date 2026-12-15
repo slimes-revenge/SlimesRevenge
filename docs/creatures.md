@@ -8,7 +8,7 @@
 
 | Название | Хит-поинты | Броня | Скорость | Субстанции | Personality | Врождённое |
 | --- | ---: | ---: | ---: | --- | --- | --- |
-| Slime | 0 (жизнь = объём) | 0 | 1 | 2× Water, 1× Oil, 1× Poison, 1× Acid, 1× Lava | — | — |
+| Slime | 0 (жизнь = объём) | 0 | 1 | 6× Water (`Slime.FillStarting`, набор уровня 1); в дуэли — выбранный набор | — | — |
 | Bat | 3 | 0 | 1 | 2× Blood | Passive | `Vampirism` |
 | Mushroom | 5 | 0 | 1 | 1× Water | Aggressive | — |
 | Undine | 5 | 0 | 1 | 1× Water | Aggressive | — |

@@ -16,7 +16,7 @@ What happens when the slime is defeated, by game mode.
 2. In `Softcore`, if `TrySoftcoreContinue` is bound and returns `true`, `IsGameOver` goes back to `false` and the run continues on the same board.
 3. Otherwise (`IronMan`, nothing bound, or the revive failed) the `GameOverScreen` is shown and the run returns to the main menu.
 
-`WorldView` binds `TrySoftcoreContinue` to `SoftcoreRevive.TryContinue(turnManager, slime, Map)` in both the campaign and the duel bootstrap, before `TurnManager.Bind`.
+`WorldView` binds `TrySoftcoreContinue` to `SoftcoreRevive.TryContinue(turnManager, slime, Map)` for a campaign level, before `TurnManager.Bind`; the duel binds nothing.
 
 ## What a revive does (`SoftcoreRevive.TryContinue`)
 

@@ -82,7 +82,7 @@ Status: **Done** — in the game; **Partial** — some of it is; **Missing** —
 | No survival meter | Done | — |
 | Difficulty Easy / Normal / Hard | Partial — chosen at the start; sets enemy vision and room size; other levers open | #78 |
 | Softcore by default; Iron Man chosen at the start | Done — the revive still happens on the death cell, the spawn pool is #116 | — |
-| Level-1 kit: Water only | Missing — the slime starts with five liquids | #92 |
+| Level-1 kit: Water only | Done — the campaign slime starts with 6 Water; locking actions per level is #93 | — |
 | One new mechanic per level; spit on level 2 | Missing | #93 |
 | Past-slime puddle | Missing | #86 |
 | Secret place (for example the smithy) | Missing | #87 |
