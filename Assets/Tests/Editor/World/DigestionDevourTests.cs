@@ -412,7 +412,7 @@ namespace SlimesRevenge.Tests
             Assert.AreEqual(
                 CardUi.SafeFormat(
                     TextKey.MenuCorpseChoice,
-                    "{0} · {1} vol · {2}/{3} turns",
+                    "{0} · Volume {1} · Decay {2}/{3}",
                     CardUi.CreatureName(CreatureKind.Rat),
                     1,
                     rat.DecayTurnsLeft,
@@ -423,7 +423,7 @@ namespace SlimesRevenge.Tests
             Assert.AreEqual(
                 CardUi.SafeFormat(
                     TextKey.MenuCorpseChoice,
-                    "{0} · {1} vol · {2}/{3} turns",
+                    "{0} · Volume {1} · Decay {2}/{3}",
                     CardUi.CreatureName(CreatureKind.Dog),
                     3,
                     dog.DecayTurnsLeft,

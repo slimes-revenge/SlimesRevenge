@@ -233,7 +233,7 @@ AI fear/hate (моб↔моб) и personality к слайму: [behavior.md](beh
 
 ## UI и лог
 
-- Карточка статуса: `StatusCard` (описание + таймер).
+- Карточка статуса: `StatusCard` (описание + таймер «Turns left: N»: число после подписи, пока нет форм множественного числа — #68).
 - Удар/лужа в action log: gains только если `AddStatus` принял эффект; клик → та же карточка.
 - Иконки: `IconCatalog` / `Assets/Resources/Icons/status_*.png`.
 
