@@ -4,7 +4,18 @@ namespace SlimesRevenge
 {
     public sealed class SystemRng : IRng
     {
-        private readonly Random random = new Random();
+        private readonly Random random;
+
+        public SystemRng()
+        {
+            random = new Random();
+        }
+
+        /// <summary>Repeatable sequence: the same seed builds the same level.</summary>
+        public SystemRng(int seed)
+        {
+            random = new Random(seed);
+        }
 
         public int Pick(int count)
         {

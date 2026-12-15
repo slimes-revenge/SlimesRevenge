@@ -150,41 +150,34 @@ namespace SlimesRevenge
 
         private void BootstrapCampaign()
         {
-            Map = World.CreateGrass();
+            var layout = LevelGenerator.Generate(1, activeRun.Difficulty, new SystemRng());
+            Map = layout.World;
             EnsureDecorTilemap();
             EnsurePathTilemap();
-            var center = Map.Center;
-            Paint(paintPath: false, center);
-            slime = SpawnSlime(center);
+            var entrance = layout.Entrance;
+            Paint(paintPath: false, entrance);
+            slime = SpawnSlime(entrance);
 
-            var offsets = new[]
-            {
-                Vector2Int.right,
-                Vector2Int.left,
-                Vector2Int.right + Vector2Int.up,
-                Vector2Int.right + Vector2Int.down,
-                Vector2Int.left + Vector2Int.up,
-                Vector2Int.left + Vector2Int.down,
-            };
+            // One enemy in the centre of every room after the entrance, cycling the cast.
             var opponents = CreatureCatalog.Opponents;
-            var spawned = new List<Creature>(opponents.Count);
-            for (var i = 0; i < opponents.Count; i++)
+            var spawned = new List<Creature>(layout.Rooms.Count);
+            for (var i = 1; i < layout.Rooms.Count && opponents.Count > 0; i++)
             {
-                var cell = center + offsets[i % offsets.Length];
-                var foe = SpawnFromCatalog(opponents[i].Kind, cell);
+                var cell = LevelLayout.CenterOf(layout.Rooms[i]);
+                var foe = SpawnFromCatalog(opponents[(i - 1) % opponents.Count].Kind, cell);
                 if (foe == null)
                 {
                     continue;
                 }
 
                 DifficultyRules.ApplyTo(foe, activeRun.Difficulty);
-                CreatureSpriteAnimator.PlayWalk(foe, center);
+                CreatureSpriteAnimator.PlayWalk(foe, entrance);
                 spawned.Add(foe);
             }
 
             if (slime != null)
             {
-                slime.Face(center + Vector2Int.right);
+                slime.Face(entrance + Vector2Int.right);
                 slime.ApplyAppearance();
             }
 
@@ -309,7 +302,11 @@ namespace SlimesRevenge
             {
                 for (var x = 0; x < Map.Width; x++)
                 {
-                    tilemap.SetTile(new Vector3Int(x, y, 0), grass);
+                    // Walls stay empty: the dark background reads as rock.
+                    if (Map.IsTerrainWalkable(new Vector2Int(x, y)))
+                    {
+                        tilemap.SetTile(new Vector3Int(x, y, 0), grass);
+                    }
                 }
             }
 
@@ -490,7 +487,11 @@ namespace SlimesRevenge
                 for (var x = 0; x < Map.Width; x++)
                 {
                     var cell = new Vector2Int(x, y);
-                    if (reserved.Contains(cell) || rng.NextDouble() > DecorChance)
+                    if (
+                        reserved.Contains(cell)
+                        || !Map.IsTerrainWalkable(cell)
+                        || rng.NextDouble() > DecorChance
+                    )
                     {
                         continue;
                     }

@@ -1,0 +1,139 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace SlimesRevenge.Tests
+{
+    /// <summary>
+    /// A campaign level is a chain of rooms joined by 2-cell corridors, sized by level and
+    /// difficulty (docs/design/level-generator.md#size), with the exit reachable from the entrance.
+    /// </summary>
+    public class LevelGeneratorTests
+    {
+        private static readonly int[] Levels = { 1, 2, 10, 20 };
+        private const int Seeds = 12;
+
+        [TestCase(1, 5)]
+        [TestCase(2, 5)]
+        [TestCase(3, 6)]
+        [TestCase(20, 14)]
+        public void RoomCount_IsFourPlusHalfTheLevelRoundedUp(int level, int rooms)
+        {
+            Assert.AreEqual(rooms, LevelGenerator.RoomCount(level));
+        }
+
+        [TestCase(1, Difficulty.Easy, 5, 7)]
+        [TestCase(1, Difficulty.Normal, 7, 8)]
+        [TestCase(1, Difficulty.Hard, 9, 9)]
+        [TestCase(4, Difficulty.Easy, 5, 8)]
+        [TestCase(20, Difficulty.Normal, 7, 11)]
+        [TestCase(20, Difficulty.Hard, 9, 13)]
+        public void RoomSide_GrowsWithLevel_AndLeavesACornerOutOfSight(
+            int level,
+            Difficulty difficulty,
+            int min,
+            int max
+        )
+        {
+            Assert.AreEqual((min, max), LevelGenerator.RoomSide(level, difficulty));
+            Assert.GreaterOrEqual(min, 2 * DifficultyRules.EnemyVision(difficulty) + 1);
+        }
+
+        [Test]
+        public void EveryLevel_IsAChainOfRoomsWithAReachableExit()
+        {
+            foreach (Difficulty difficulty in System.Enum.GetValues(typeof(Difficulty)))
+            {
+                foreach (var level in Levels)
+                {
+                    for (var seed = 0; seed < Seeds; seed++)
+                    {
+                        var layout = LevelGenerator.Generate(
+                            level,
+                            difficulty,
+                            new SystemRng(seed)
+                        );
+                        var label = $"{difficulty} L{level} seed {seed}";
+                        AssertChain(layout, level, difficulty, label);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void SameSeed_BuildsTheSameLevel()
+        {
+            var a = LevelGenerator.Generate(5, Difficulty.Normal, new SystemRng(7));
+            var b = LevelGenerator.Generate(5, Difficulty.Normal, new SystemRng(7));
+
+            CollectionAssert.AreEqual(a.Rooms, b.Rooms);
+        }
+
+        private static void AssertChain(
+            LevelLayout layout,
+            int level,
+            Difficulty difficulty,
+            string label
+        )
+        {
+            var world = layout.World;
+            var rooms = layout.Rooms;
+            var (min, max) = LevelGenerator.RoomSide(level, difficulty);
+
+            Assert.AreEqual(LevelGenerator.RoomCount(level), rooms.Count, label);
+            foreach (var room in rooms)
+            {
+                Assert.That(room.width, Is.InRange(min, max), label);
+                Assert.That(room.height, Is.InRange(min, max), label);
+                foreach (var cell in room.allPositionsWithin)
+                {
+                    Assert.IsTrue(world.IsTerrainWalkable(cell), $"{label}: room cell {cell}");
+                }
+            }
+
+            for (var x = 0; x < world.Width; x++)
+            {
+                Assert.IsTrue(world.IsWall(new Vector2Int(x, 0)), $"{label}: open bottom edge");
+                Assert.IsTrue(world.IsWall(new Vector2Int(x, world.Height - 1)), label);
+            }
+
+            for (var y = 0; y < world.Height; y++)
+            {
+                Assert.IsTrue(world.IsWall(new Vector2Int(0, y)), $"{label}: open left edge");
+                Assert.IsTrue(world.IsWall(new Vector2Int(world.Width - 1, y)), label);
+            }
+
+            // Rooms plus one straight 2-cell corridor per joint, nothing else open.
+            var roomArea = rooms.Sum(r => r.width * r.height);
+            var open = 0;
+            for (var y = 0; y < world.Height; y++)
+            {
+                for (var x = 0; x < world.Width; x++)
+                {
+                    if (world.IsTerrainWalkable(new Vector2Int(x, y)))
+                    {
+                        open++;
+                    }
+                }
+            }
+
+            Assert.AreEqual(
+                roomArea + LevelGenerator.CorridorLength * (rooms.Count - 1),
+                open,
+                $"{label}: corridors"
+            );
+
+            for (var i = 1; i < rooms.Count; i++)
+            {
+                Assert.AreEqual(
+                    LevelGenerator.CorridorLength,
+                    rooms[i].x - rooms[i - 1].xMax,
+                    $"{label}: gap between rooms {i - 1} and {i}"
+                );
+            }
+
+            var path = GridPath.Find(world, layout.Entrance, new[] { layout.Exit }, world.IsWall);
+            Assert.IsNotNull(path, $"{label}: exit unreachable");
+        }
+    }
+}
