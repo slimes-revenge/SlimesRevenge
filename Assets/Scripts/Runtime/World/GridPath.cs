@@ -211,8 +211,20 @@ namespace SlimesRevenge
 
             var startFleeDist = fleeFrom != null ? GridStep.Chebyshev(start, fleeFrom.Value) : 0;
 
-            foreach (var goal in goals)
+            // A contiguous 8-neighbour path has at least Chebyshev(start, goal) cells, so once a
+            // route is found, goals farther than its length cannot win or tie: skip their searches.
+            var ordered = new List<Vector2Int>(goals);
+            ordered.Sort(
+                (a, b) => GridStep.Chebyshev(start, a).CompareTo(GridStep.Chebyshev(start, b))
+            );
+
+            foreach (var goal in ordered)
             {
+                if (best != null && GridStep.Chebyshev(start, goal) > best.Count)
+                {
+                    break;
+                }
+
                 var goalNode = gg.GetNode(goal.x, goal.y);
                 if (goalNode == null || !goalNode.Walkable)
                 {
