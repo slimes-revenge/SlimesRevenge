@@ -178,6 +178,31 @@ namespace SlimesRevenge.Tests
         }
 
         [Test]
+        public void PastCapacity_TrimsOldest_WithoutAskingForAFullRebuild()
+        {
+            for (var i = 0; i < ActionLog.Capacity; i++)
+            {
+                ActionLog.Begin($"entry {i}");
+                ActionLog.End();
+            }
+
+            var generation = ActionLog.Generation;
+            var trimmed = ActionLog.TrimmedTotal;
+
+            ActionLog.Begin("one more");
+            ActionLog.End();
+
+            Assert.AreEqual(ActionLog.Capacity, ActionLog.Entries.Count);
+            Assert.AreEqual("entry 1", ActionLog.Entries[0].HeadlineLine.Text);
+            Assert.AreEqual(trimmed + 1, ActionLog.TrimmedTotal);
+            Assert.AreEqual(
+                generation,
+                ActionLog.Generation,
+                "A trim must not force a full rebuild."
+            );
+        }
+
+        [Test]
         public void OilStrike_LogsHeadlineDamageAndStatuses_WithoutDuplicateSubstanceLine()
         {
             var slime = Spawn<Slime>(Vector2Int.zero);

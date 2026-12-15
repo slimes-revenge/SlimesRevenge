@@ -24,8 +24,12 @@ namespace SlimesRevenge
         private bool dirty = true;
         private bool collapsed = true;
         private int syncedGeneration = -1;
+        private int syncedTrimmed;
         private int syncedEntryCount;
         private readonly List<int> syncedDetailCounts = new List<int>();
+
+        // Rows drawn for each synced entry (headline and details), oldest entry first.
+        private readonly List<List<GameObject>> syncedRows = new List<List<GameObject>>();
 
         private void Awake()
         {
@@ -97,15 +101,21 @@ namespace SlimesRevenge
         {
             for (var i = content.childCount - 1; i >= 0; i--)
             {
-                var child = content.GetChild(i).gameObject;
-                if (Application.isPlaying)
-                {
-                    Destroy(child);
-                }
-                else
-                {
-                    DestroyImmediate(child);
-                }
+                DestroyRow(content.GetChild(i).gameObject);
+            }
+
+            syncedRows.Clear();
+        }
+
+        private static void DestroyRow(GameObject row)
+        {
+            if (Application.isPlaying)
+            {
+                Destroy(row);
+            }
+            else
+            {
+                DestroyImmediate(row);
             }
         }
 
@@ -118,6 +128,7 @@ namespace SlimesRevenge
             {
                 ClearContentChildren();
                 syncedGeneration = ActionLog.Generation;
+                syncedTrimmed = ActionLog.TrimmedTotal;
                 syncedEntryCount = entries.Count;
                 syncedDetailCounts.Clear();
                 for (var i = 0; i < entries.Count; i++)
@@ -141,14 +152,34 @@ namespace SlimesRevenge
             {
                 ClearContentChildren();
                 syncedGeneration = ActionLog.Generation;
+                syncedTrimmed = ActionLog.TrimmedTotal;
                 syncedEntryCount = 0;
                 syncedDetailCounts.Clear();
             }
 
+            // Entries trimmed past ActionLog.Capacity: drop only their rows, keep the rest.
+            var trimmed = Mathf.Min(ActionLog.TrimmedTotal - syncedTrimmed, syncedEntryCount);
+            for (var i = 0; i < trimmed; i++)
+            {
+                foreach (var row in syncedRows[0])
+                {
+                    if (row != null)
+                    {
+                        DestroyRow(row);
+                    }
+                }
+
+                syncedRows.RemoveAt(0);
+                syncedDetailCounts.RemoveAt(0);
+                syncedEntryCount--;
+            }
+
+            syncedTrimmed = ActionLog.TrimmedTotal;
+
             while (syncedEntryCount < entries.Count)
             {
                 var entry = entries[syncedEntryCount];
-                AddLine(entry.HeadlineLine, indent: false);
+                syncedRows.Add(new List<GameObject> { AddLine(entry.HeadlineLine, indent: false) });
                 syncedDetailCounts.Add(0);
                 syncedEntryCount++;
             }
@@ -158,7 +189,7 @@ namespace SlimesRevenge
                 var details = entries[i].Details;
                 while (syncedDetailCounts[i] < details.Count)
                 {
-                    AddLine(details[syncedDetailCounts[i]], indent: true);
+                    syncedRows[i].Add(AddLine(details[syncedDetailCounts[i]], indent: true));
                     syncedDetailCounts[i]++;
                 }
             }
@@ -324,23 +355,20 @@ namespace SlimesRevenge
             ApplyCollapsedLayout();
         }
 
-        private void AddLine(ActionLogLine line, bool indent)
+        /// <summary>Draws one log line and returns its row (null for a null line).</summary>
+        private GameObject AddLine(ActionLogLine line, bool indent)
         {
             if (line == null)
             {
-                return;
+                return null;
             }
 
-            if (line.HasLink)
-            {
-                AddPartsLine(line, indent);
-                return;
-            }
-
-            AddPlainLine(line.Text, indent, line.Style);
+            return line.HasLink
+                ? AddPartsLine(line, indent)
+                : AddPlainLine(line.Text, indent, line.Style);
         }
 
-        private void AddPlainLine(
+        private GameObject AddPlainLine(
             string text,
             bool indent,
             ActionLogStyle style = ActionLogStyle.Normal
@@ -372,9 +400,10 @@ namespace SlimesRevenge
             label.raycastTarget = true;
             var le = row.gameObject.AddComponent<LayoutElement>();
             FitRowHeight(row, le, label.fontSize);
+            return row.gameObject;
         }
 
-        private void AddPartsLine(ActionLogLine line, bool indent)
+        private GameObject AddPartsLine(ActionLogLine line, bool indent)
         {
             var banner = !indent && line.Style == ActionLogStyle.Banner;
             var row = new GameObject(
@@ -438,6 +467,7 @@ namespace SlimesRevenge
             }
 
             FitRowHeight(row, le, fontSize);
+            return row.gameObject;
         }
 
         /// <summary>
@@ -456,7 +486,8 @@ namespace SlimesRevenge
                     : PanelWidth - Pad * 2f - 24f;
             row.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
 
-            Canvas.ForceUpdateCanvases();
+            // Lay out this row only (inline parts get their widths); not the whole canvas.
+            LayoutRebuilder.ForceRebuildLayoutImmediate(row);
             var height = LineHeight;
             var texts = row.GetComponentsInChildren<Text>(true);
             for (var i = 0; i < texts.Length; i++)

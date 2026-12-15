@@ -22,8 +22,12 @@ Flow: `Splash` → `Main` (menu) ↔ `Game` (campaign or duel).
 
 ```bash
 ./scripts/build.sh Android   # -> Build/Android/SlimesRevenge.apk
-./scripts/build.sh iOS       # -> Build/iOS (Xcode project)
+./scripts/build.sh iOS           # -> Build/iOS (Xcode project for a device)
+./scripts/build.sh iOSSimulator  # -> Build/iOS-Simulator (Xcode project for the Simulator)
+./scripts/build.sh OSX           # -> Build/macOS (checks player scripts compile)
 ```
+
+Player settings (bundle id, orientation, scripting backend, iOS SDK) live in `ProjectSettings/ProjectSettings.asset`; a build does not change them.
 
 ## C# formatting
 
