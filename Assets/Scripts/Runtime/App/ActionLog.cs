@@ -465,6 +465,13 @@ namespace SlimesRevenge
             End();
         }
 
+        /// <summary>Banner when a campaign level starts.</summary>
+        public static void AnnounceLevel(int level)
+        {
+            Begin(ActionLogLine.BannerKey(TextKey.LogLevel, ActionLogPart.Plain(level.ToString())));
+            End();
+        }
+
         public static void Detail(string line)
         {
             Detail(new ActionLogLine(line));

@@ -24,12 +24,13 @@ namespace SlimesRevenge
             Hide();
         }
 
-        public void Show(Action onMenu = null)
+        /// <summary>End-of-run screen; <paramref name="titleKey"/> defaults to the defeat title.</summary>
+        public void Show(Action onMenu = null, string titleKey = TextKey.GameOver)
         {
             EnsureUi();
             ClearPanel();
             canvas.enabled = true;
-            AddLabel(I18n.Get(TextKey.GameOver));
+            AddLabel(I18n.Get(titleKey));
             AddButton(
                 I18n.Get(TextKey.GameMenu),
                 () =>

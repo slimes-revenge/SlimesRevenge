@@ -27,6 +27,9 @@ namespace SlimesRevenge
         public const int DuelSeparation = 7;
         public const int LoadoutSlots = 5;
 
+        /// <summary>A campaign run: 20 levels on 5 maps (docs/design/route.md).</summary>
+        public const int CampaignLevels = 20;
+
         private static RunConfig pending;
 
         public RunKind Kind { get; private set; }

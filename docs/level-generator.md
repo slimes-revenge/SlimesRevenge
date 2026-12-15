@@ -22,6 +22,13 @@ How a campaign level is built in code. The design spec is [design/level-generato
 - Enemies are drawn after the rooms, so a seed's layout does not depend on them.
 - The entrance room is at least as wide as 2 × vision + 1 and a corridor separates it from the next room, so no enemy starts within sight of the slime.
 
+## Exit and the next level
+
+- The exit is the centre of the last room (`LevelLayout.Exit`), marked with a blue tile and never given an enemy.
+- `TurnManager.ExitCell` holds it; after an action that leaves the living slime on it, `TurnManager.ExitReached` fires.
+- `WorldView.OnExitReached` builds level N+1 (`LoadCampaignLevel`): the old level's creatures are destroyed, a new map is generated at the run's difficulty, the slime moves to the new entrance with its body and statuses, and the log shows "Level N". A corpse the slime is still digesting is kept, hidden, until `Digesting` finishes it.
+- After level `RunConfig.CampaignLevels` (20) the exit ends the run: `TurnManager.CompleteRun` stops input and shows the end screen ("Run complete") with the way back to the menu.
+
 ## Drawing
 
 - `WorldView.Paint` puts grass only on walkable cells; walls get no tile, and the dark background reads as rock. Decorations go on walkable cells only.
