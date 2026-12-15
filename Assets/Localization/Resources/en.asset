@@ -231,7 +231,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 57
-    m_Localized: "{0} turns"
+    m_Localized: "Turns left: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 58
