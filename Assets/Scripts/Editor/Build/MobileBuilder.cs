@@ -116,7 +116,10 @@ namespace SlimesRevenge.Editor
 
             EditorApplication.update -= EnterPlayWhenIdle;
             SessionState.EraseBool(PendingPlayKey);
-            EditorApplication.isPlaying = true;
+            if (!EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                EditorApplication.isPlaying = true;
+            }
         }
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)
