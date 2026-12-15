@@ -22,6 +22,13 @@ How a campaign level is built in code. The design spec is [design/level-generato
 - Enemies are drawn after the rooms, so a seed's layout does not depend on them.
 - The entrance room is at least as wide as 2 × vision + 1 and a corridor separates it from the next room, so no enemy starts within sight of the slime.
 
+## Water on the floor
+
+- Every level: the river's Water, a tank of `LevelGenerator.RiverWater` (6) drinks on the cell left of the exit, inside the exit room.
+- Levels 1–`LevelGenerator.LastFlaskLevel` (2): one flask of 1 Water on a free cell of a random middle room (never the entrance or exit room, never an enemy's or the spawner's cell).
+- Both are `Fountain`s ([puddles.md](puddles.md#фонтаны)), gathered one drink per action. They are drawn after the enemies, so a seed's rooms and enemies do not depend on them.
+- Not yet: from level 8 the river alternates Water with the run's chosen liquids (that needs the liquid choices).
+
 ## Spawner
 
 - From level `Spawner.FirstLevel` (3) a level has one spawner: `LevelLayout.SpawnerCell`, the centre of the middle room (never the entrance or exit room, and never an enemy's start cell). It is marked with a purple tile.

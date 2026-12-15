@@ -13,7 +13,13 @@ namespace SlimesRevenge
 
         private Fountain(IEnumerable<Substance> drinks)
         {
-            this.drinks = new Queue<Substance>(drinks);
+            this.drinks = new Queue<Substance>();
+            foreach (var drink in drinks)
+            {
+                this.drinks.Enqueue(
+                    drink ?? throw new System.ArgumentNullException(nameof(drinks), "A null drink.")
+                );
+            }
         }
 
         /// <summary>One drink.</summary>

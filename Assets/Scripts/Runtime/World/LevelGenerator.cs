@@ -158,7 +158,55 @@ namespace SlimesRevenge
                     : (Vector2Int?)null;
             var exit = LevelLayout.CenterOf(rooms[rooms.Count - 1]);
             var enemies = PlaceEnemies(rooms, level, difficulty, rng, exit, spawner);
+            PlaceWater(world, rooms, level, rng, exit, spawner, enemies);
             return new LevelLayout(world, rooms, enemies, spawner);
+        }
+
+        /// <summary>Drinks of Water the river gives at the exit of every level.</summary>
+        public const int RiverWater = 6;
+
+        /// <summary>The last level with a flask of Water (levels 1–2).</summary>
+        public const int LastFlaskLevel = 2;
+
+        /// <summary>
+        /// The river's Water: a tank of <see cref="RiverWater"/> drinks on the cell left of the
+        /// exit; on levels 1–<see cref="LastFlaskLevel"/> one flask of Water on a free cell of a
+        /// middle room (docs/design/level-generator.md#things-placed-on-the-floor).
+        /// </summary>
+        private static void PlaceWater(
+            World world,
+            List<RectInt> rooms,
+            int level,
+            IRng rng,
+            Vector2Int exit,
+            Vector2Int? spawner,
+            List<Vector2Int> enemies
+        )
+        {
+            var river = new Substance[RiverWater];
+            for (var i = 0; i < river.Length; i++)
+            {
+                river[i] = new Water();
+            }
+
+            world.Floor.TryPlaceFountain(exit + Vector2Int.left, Fountain.Tank(river));
+
+            if (level > LastFlaskLevel)
+            {
+                return;
+            }
+
+            var room = rooms[1 + rng.Pick(rooms.Count - 2)];
+            var free = new List<Vector2Int>();
+            foreach (var cell in room.allPositionsWithin)
+            {
+                if (cell != spawner && !enemies.Contains(cell))
+                {
+                    free.Add(cell);
+                }
+            }
+
+            world.Floor.TryPlaceFountain(free[rng.Pick(free.Count)], Fountain.Flask(new Water()));
         }
 
         private static List<Vector2Int> PlaceEnemies(
