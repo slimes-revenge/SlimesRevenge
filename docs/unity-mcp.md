@@ -19,6 +19,8 @@ Transport (the package default is HTTP):
 - **HTTP:** start the server from `Window → MCP for Unity` (Start Server). It listens on `http://127.0.0.1:8080`; the MCP endpoint is `http://127.0.0.1:8080/mcp`. Register it in the client as an HTTP server with that URL.
 - **stdio:** the client starts the server itself: `uvx --from "mcpforunityserver==10.0.0" mcp-for-unity`. The window's client setup shows the exact command for the machine (`Configure` / manual snippet).
 
+The package's "MCP Setup" window does not open by itself: `McpSetupWindowOff` (Assets/Scripts/Editor/App) marks it dismissed on every editor load, because the editor is restarted often by `scripts/play.sh`. Open it from `Window → MCP for Unity` when needed.
+
 The Editor must be open for the tools to work. A batchmode run (EditMode tests, `scripts/build.sh`) needs the project closed (`play-mode-unity` rule), so the bridge is not available during one.
 
 ## What goes into builds
