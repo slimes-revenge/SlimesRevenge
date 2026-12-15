@@ -60,6 +60,43 @@ namespace SlimesRevenge.Tests
             }
         }
 
+        [TestCase(1, Difficulty.Easy, 1, 1)]
+        [TestCase(4, Difficulty.Normal, 1, 2)]
+        [TestCase(4, Difficulty.Hard, 1, 2)]
+        [TestCase(5, Difficulty.Easy, 1, 2)]
+        [TestCase(5, Difficulty.Normal, 1, 3)]
+        [TestCase(20, Difficulty.Hard, 2, 3)]
+        public void EnemiesPerRoom_FollowTheTable(
+            int level,
+            Difficulty difficulty,
+            int min,
+            int max
+        )
+        {
+            Assert.AreEqual((min, max), LevelGenerator.EnemiesPerRoom(level, difficulty));
+        }
+
+        [Test]
+        public void Enemies_StandSinglyInEveryRoomButTheEntrance_OutOfSightOfTheSlime()
+        {
+            foreach (Difficulty difficulty in System.Enum.GetValues(typeof(Difficulty)))
+            {
+                foreach (var level in Levels)
+                {
+                    for (var seed = 0; seed < Seeds; seed++)
+                    {
+                        var layout = LevelGenerator.Generate(
+                            level,
+                            difficulty,
+                            new SystemRng(seed)
+                        );
+                        var label = $"{difficulty} L{level} seed {seed}";
+                        AssertEnemies(layout, level, difficulty, label);
+                    }
+                }
+            }
+        }
+
         [Test]
         public void SameSeed_BuildsTheSameLevel()
         {
@@ -67,6 +104,41 @@ namespace SlimesRevenge.Tests
             var b = LevelGenerator.Generate(5, Difficulty.Normal, new SystemRng(7));
 
             CollectionAssert.AreEqual(a.Rooms, b.Rooms);
+            CollectionAssert.AreEqual(a.EnemyCells, b.EnemyCells);
+        }
+
+        private static void AssertEnemies(
+            LevelLayout layout,
+            int level,
+            Difficulty difficulty,
+            string label
+        )
+        {
+            var (min, max) = LevelGenerator.EnemiesPerRoom(level, difficulty);
+            var vision = DifficultyRules.EnemyVision(difficulty);
+            CollectionAssert.AllItemsAreUnique(layout.EnemyCells, $"{label}: two on one cell");
+            for (var i = 0; i < layout.Rooms.Count; i++)
+            {
+                var room = layout.Rooms[i];
+                var inRoom = layout.EnemyCells.Count(room.Contains);
+                if (i == 0)
+                {
+                    Assert.AreEqual(0, inRoom, $"{label}: enemy in the entrance room");
+                    continue;
+                }
+
+                Assert.That(inRoom, Is.InRange(min, max), $"{label}: room {i}");
+            }
+
+            foreach (var cell in layout.EnemyCells)
+            {
+                Assert.IsTrue(layout.World.IsTerrainWalkable(cell), $"{label}: {cell} in a wall");
+                Assert.Greater(
+                    GridStep.Chebyshev(cell, layout.Entrance),
+                    vision,
+                    $"{label}: {cell} sees the entrance"
+                );
+            }
         }
 
         private static void AssertChain(

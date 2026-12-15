@@ -158,13 +158,13 @@ namespace SlimesRevenge
             Paint(paintPath: false, entrance);
             slime = SpawnSlime(entrance);
 
-            // One enemy in the centre of every room after the entrance, cycling the cast.
+            // Enemies on the generator's cells, cycling the cast.
             var opponents = CreatureCatalog.Opponents;
-            var spawned = new List<Creature>(layout.Rooms.Count);
-            for (var i = 1; i < layout.Rooms.Count && opponents.Count > 0; i++)
+            var spawned = new List<Creature>(layout.EnemyCells.Count);
+            for (var i = 0; i < layout.EnemyCells.Count && opponents.Count > 0; i++)
             {
-                var cell = LevelLayout.CenterOf(layout.Rooms[i]);
-                var foe = SpawnFromCatalog(opponents[(i - 1) % opponents.Count].Kind, cell);
+                var cell = layout.EnemyCells[i];
+                var foe = SpawnFromCatalog(opponents[i % opponents.Count].Kind, cell);
                 if (foe == null)
                 {
                     continue;
