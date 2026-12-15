@@ -6,17 +6,13 @@ namespace SlimesRevenge.Tests
     public class CreatureTests
     {
         [Test]
-        public void SlimeVolume_IsSixUnitsIncludingLava()
+        public void SlimeVolume_StartsAsSixUnitsOfWater()
         {
             var volume = new Volume();
             Slime.FillStarting(volume);
 
             Assert.AreEqual(6, volume.UnitCount);
-            Assert.AreEqual(2, volume.Units.Count(unit => unit.Substance is Water));
-            Assert.IsTrue(volume.Units.Any(unit => unit.Substance is Oil));
-            Assert.IsTrue(volume.Units.Any(unit => unit.Substance is Poison));
-            Assert.IsTrue(volume.Units.Any(unit => unit.Substance is Acid));
-            Assert.IsTrue(volume.Units.Any(unit => unit.Substance is Lava));
+            Assert.IsTrue(volume.Units.All(unit => unit.Substance is Water));
         }
 
         [Test]
