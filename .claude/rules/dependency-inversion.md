@@ -45,7 +45,7 @@ Canon: [docs/architecture/dependency-inversion.md](../../docs/architecture/depen
 | `StatusEffect.OnOwnerReceivedSubstance` | After `Substance.Apply` | e.g. `Vampirism` heal on Blood |
 | `StatusEffect.OnOwnerStruckVolumeTip` | Combat when a volume tip is knocked | e.g. `Vampirism` |
 | `StatusEffect.Blocks` / `CancelsWith` | Status queue apply path | immunity / Wet↔Burning |
-| `StatusEffect.ModifyIncomingHarm` | Harm pipeline | e.g. `Flammable` multiplier |
+| `StatusEffect.IncomingHarmBonusPercent` | Harm pipeline (`Creature.ModifyIncomingHarm` sums the percents) | e.g. `Flammable` +100 % per copy |
 | `StatusEffect.FloorPriorityOverride` | `Substance.FloorPriorityFor(walker)` ← `GridPath` penalties | e.g. `Poisonous` → poison cost 0; `FearsWater` |
 | `StatusEffect.IsPrey` / `IsPredator` | `CreatureHunt` | `HatesCats`, `FearsDogs`, … |
 | `StatusEffect.SpeedModifier` | `Creature.Speed` | e.g. `Instability` |

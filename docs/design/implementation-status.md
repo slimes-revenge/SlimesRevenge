@@ -57,7 +57,7 @@ Status: **Done** — in the game; **Partial** — some of it is; **Missing** —
 | Item | Status | Issue |
 | --- | --- | --- |
 | Today's liquids and effects; stacking in strength, separate copies; one puddle per cell | Done | — |
-| Flammable stacks additively | Missing — the code multiplies per copy | #109 |
+| Flammable stacks additively | Done — +100 % per copy (balance may retune `Flammable.BonusPercent`) | — |
 | Oil removed; Fat and Sulfur | Missing | #110 |
 | Reactions in the body (Water + Lava → Stone first) | Missing | #111 |
 | Creature elements in combat | Missing | #112 |

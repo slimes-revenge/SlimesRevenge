@@ -1,13 +1,13 @@
 namespace SlimesRevenge
 {
     /// <summary>
-    /// Oil residue: multiplies lava strike and <see cref="Burning"/> pulse by
-    /// <see cref="DamageMultiplier"/>. Timed from puddles/attacks; Forever from oil dominance
-    /// via <see cref="Oil.FindDominanceStatus{T}"/>.
+    /// Oil residue: each copy adds <see cref="BonusPercent"/> % to lava strike and
+    /// <see cref="Burning"/> pulse harm; copies add up (one ×2, two ×3). Timed from
+    /// puddles/attacks; Forever from oil dominance via <see cref="Oil.FindDominanceStatus{T}"/>.
     /// </summary>
     public sealed class Flammable : OverTime
     {
-        public const int DamageMultiplier = 2;
+        public const int BonusPercent = 100;
 
         public Flammable(int duration = DefaultDuration)
             : base(duration) { }
@@ -16,14 +16,6 @@ namespace SlimesRevenge
 
         public override string Description => I18n.Get(TextKey.StatusFlammableDesc);
 
-        public override int ModifyIncomingHarm(Creature owner, int amount)
-        {
-            if (amount <= 0)
-            {
-                return amount;
-            }
-
-            return amount * DamageMultiplier;
-        }
+        public override int IncomingHarmBonusPercent => BonusPercent;
     }
 }

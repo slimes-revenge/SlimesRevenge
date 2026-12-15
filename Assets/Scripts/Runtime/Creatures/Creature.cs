@@ -298,8 +298,9 @@ namespace SlimesRevenge
         }
 
         /// <summary>
-        /// Let statuses scale incoming harm (e.g. oil <see cref="Flammable"/>). Includes
-        /// dominance passives that are not queued.
+        /// Adds the statuses' harm bonuses to incoming harm (e.g. oil <see cref="Flammable"/>):
+        /// the percents add up, then apply once to the base. Includes dominance passives that
+        /// are not queued.
         /// </summary>
         public int ModifyIncomingHarm(int amount)
         {
@@ -309,13 +310,14 @@ namespace SlimesRevenge
             }
 
             var statuses = statusQueue.AsReadOnly;
+            var bonus = 0;
             for (var i = 0; i < statuses.Count; i++)
             {
-                amount = statuses[i].ModifyIncomingHarm(this, amount);
+                bonus += statuses[i].IncomingHarmBonusPercent;
             }
 
-            amount = volumeDominance.ModifyIncomingHarm(this, amount, statuses);
-            return amount;
+            bonus += volumeDominance.IncomingHarmBonusPercent(statuses);
+            return amount * (100 + bonus) / 100;
         }
 
         public virtual void Damage(int amount)

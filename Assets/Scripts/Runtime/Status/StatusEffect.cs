@@ -82,9 +82,10 @@ namespace SlimesRevenge
         public virtual bool CapturesSurvivedHitReaction => false;
 
         /// <summary>
-        /// Scale incoming non-armor harm (lava strike power, DoT pulse). Default: unchanged.
+        /// Extra incoming non-armor harm (lava strike power, DoT pulse), in percent of the base.
+        /// Bonuses of all statuses add up (docs/design/substances.md#stacking). Default: none.
         /// </summary>
-        public virtual int ModifyIncomingHarm(Creature owner, int amount) => amount;
+        public virtual int IncomingHarmBonusPercent => 0;
 
         /// <summary>
         /// Owner received substance residue (puddle / retort / strike Apply).

@@ -13,7 +13,7 @@
 | `BodyTrait` | `Forever` | Маркеры тела / доминанты |
 | `InnateTrait` | `Forever` | Видовые черты; таймер и смена доминанты их не снимают |
 
-Константы: `StatusEffect.Forever = -1`, `Flammable.DamageMultiplier = 2` (на **каждый** экземпляр), `Vampirism.HealAmount = 2`.
+Константы: `StatusEffect.Forever = -1`, `Flammable.BonusPercent = 100` (на **каждый** экземпляр, бонусы складываются), `Vampirism.HealAmount = 2`.
 
 ## Накопление (стак)
 
@@ -23,11 +23,11 @@
 | --- | --- |
 | `Burning`, `Poisoned` | N пульсов по 1 HP за ход |
 | `Corroding` | N пульсов за ход (каждый — strip брони или 1 HP) |
-| `Flammable` | множитель `2^N`: удар Lava и каждый пульс Burning ×2, ×4, ×8… (`ModifyIncomingHarm` по очереди у каждого экземпляра) |
+| `Flammable` | бонус `+100% × N`: удар Lava и каждый пульс Burning ×2, ×3, ×4… (`IncomingHarmBonusPercent` складывается по всем экземплярам, затем применяется к базе) |
 | `Instability` | `Speed − N`, не ниже 0 |
 | `Wet` | эффекта нет; любой Wet гасит все Burning / Corroding |
 
-Forever `Flammable` доминантной Oil у слайма множит только если в очереди нет timed `Flammable` (`VolumeDominance.ModifyIncomingHarm`).
+Forever `Flammable` доминантной Oil у слайма даёт бонус, только если в очереди нет timed `Flammable` (`VolumeDominance.IncomingHarmBonusPercent`).
 
 Накопление задумано: статусы стакаются по силе, а не по длительности (решение дизайна, [design/substances.md](design/substances.md#stacking)). Множитель `Flammable` в коде растёт как 2^N; по дизайну он должен складываться (additive), числа — от баланса. Пока код не изменён, здесь описано текущее поведение.
 
@@ -125,7 +125,7 @@ Forever `Flammable` доминантной Oil у слайма множит то
 
 #### Flammable
 
-- **Эффект:** удваивает `Lava.StrikePower` и пульсы `Burning` (`Creature.ModifyIncomingHarm` ← `Flammable`). Экземпляры стакаются и множатся: два — ×4, три — ×8.
+- **Эффект:** +100% к `Lava.StrikePower` и пульсам `Burning` (`Creature.ModifyIncomingHarm` складывает `IncomingHarmBonusPercent` всех статусов). Экземпляры стакаются и складываются: один — ×2, два — ×3, три — ×4.
 - **Длительность:**
   - **3 хода** — с удара/лужи Oil;
   - **Forever** — пока Oil доминантен у слайма (`FindDominanceStatus`, не обязательно в очереди).
@@ -191,7 +191,7 @@ AI fear/hate (моб↔моб) и personality к слайму: [behavior.md](beh
 - **Лужа Blood:** +2.
 - **Свой укус:** сбитый с слайма верхний юнит — Blood (`OnOwnerStruckVolumeTip`) → +2.
 
-Убить носителя можно другими субстанциями (без лечения; Lava бьёт ×2 за каждый `Flammable`), DoT или ударом Blood, когда осталось 1 HP.
+Убить носителя можно другими субстанциями (без лечения; Lava бьёт +100% за каждый `Flammable`), DoT или ударом Blood, когда осталось 1 HP.
 
 Слайм врождённых статусов не имеет — только объём и доминанта.
 

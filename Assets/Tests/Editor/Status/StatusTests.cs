@@ -170,7 +170,7 @@ namespace SlimesRevenge.Tests
         }
 
         [Test]
-        public void TimedStatuses_Stack_AndFlammableMultiplies()
+        public void TimedStatuses_Stack_AndFlammableBonusesAddUp()
         {
             var dog = TestCreatures.Aggressive(spawned, Vector2Int.zero);
             Assert.AreEqual(2, dog.Speed);
@@ -184,12 +184,12 @@ namespace SlimesRevenge.Tests
             Assert.AreEqual(2, dog.CountStatus<Flammable>());
             Assert.AreEqual(2, dog.CountStatus<Poisoned>());
             Assert.AreEqual(2, dog.CountStatus<Corroding>());
-            Assert.AreEqual(4, new Lava().StrikePower(dog), "two Flammable: 1 × 2 × 2");
+            Assert.AreEqual(3, new Lava().StrikePower(dog), "two Flammable: 1 + 100 % + 100 %");
             Assert.AreEqual(0, dog.Speed, "two Instability: 2 − 2");
         }
 
         [Test]
-        public void TwoFlammable_QuadrupleBurningPulse()
+        public void TwoFlammable_TripleBurningPulse_NotQuadruple()
         {
             var dog = TestCreatures.Aggressive(spawned, Vector2Int.zero);
             dog.AddStatus(new Flammable());
@@ -197,7 +197,18 @@ namespace SlimesRevenge.Tests
             dog.AddStatus(new Burning());
             var before = dog.HitPoints;
             dog.RefreshStatuses();
-            Assert.AreEqual(before - 4, dog.HitPoints);
+            Assert.AreEqual(before - 3, dog.HitPoints, "Bonuses add up: 1 + 1 + 1.");
+        }
+
+        [Test]
+        public void ThreeFlammable_AddUpToFourfold()
+        {
+            var dog = TestCreatures.Aggressive(spawned, Vector2Int.zero);
+            dog.AddStatus(new Flammable());
+            dog.AddStatus(new Flammable());
+            dog.AddStatus(new Flammable());
+
+            Assert.AreEqual(4, new Lava().StrikePower(dog), "×2, ×3, ×4 — not ×8.");
         }
 
         [Test]

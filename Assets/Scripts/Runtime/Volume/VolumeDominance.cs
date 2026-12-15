@@ -57,22 +57,19 @@ namespace SlimesRevenge
         }
 
         /// <summary>
-        /// Scale harm via dominance passives that are not already queued
+        /// Harm bonus of dominance passives that are not already queued
         /// (e.g. Forever <see cref="Flammable"/> under oil dominance).
         /// </summary>
-        public int ModifyIncomingHarm(
-            Creature owner,
-            int amount,
-            IReadOnlyList<StatusEffect> queued
-        )
+        public int IncomingHarmBonusPercent(IReadOnlyList<StatusEffect> queued)
         {
-            if (dominant == null || amount <= 0)
+            if (dominant == null)
             {
-                return amount;
+                return 0;
             }
 
             var passives = new List<StatusEffect>(4);
             dominant.CollectDominancePassives(passives);
+            var bonus = 0;
             for (var i = 0; i < passives.Count; i++)
             {
                 var passive = passives[i];
@@ -81,10 +78,10 @@ namespace SlimesRevenge
                     continue;
                 }
 
-                amount = passive.ModifyIncomingHarm(owner, amount);
+                bonus += passive.IncomingHarmBonusPercent;
             }
 
-            return amount;
+            return bonus;
         }
 
         private static bool QueuedContainsType(IReadOnlyList<StatusEffect> queued, System.Type type)
