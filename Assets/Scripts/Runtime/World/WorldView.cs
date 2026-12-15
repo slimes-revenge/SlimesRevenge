@@ -78,10 +78,7 @@ namespace SlimesRevenge
         private Spawner spawner;
         private static readonly Color ChestColor = new Color(0.85f, 0.65f, 0.2f, 0.8f);
         private SpriteRenderer chestMarker;
-        private RectInt? chestRoom;
-        private Vector2Int? chestCell;
-        private Vector2Int? chestDoor;
-        private Creature mimic;
+        private ChestRoom chest;
 
         private void Awake()
         {
@@ -211,11 +208,12 @@ namespace SlimesRevenge
                 layout.SpawnerCell
             );
             spawner = layout.SpawnerCell != null ? new Spawner(layout.SpawnerCell.Value) : null;
-            chestRoom = layout.ChestRoom;
-            chestCell = layout.Chest;
-            chestDoor = layout.ChestDoor;
-            mimic = null;
-            PlaceTileMarker(ref chestMarker, "Chest", ChestColor, chestCell);
+            chest = null;
+            if (layout.ChestRoom is RectInt chestRoom)
+            {
+                chest = new ChestRoom(chestRoom, layout.Chest.Value, layout.ChestDoor.Value);
+            }
+            PlaceTileMarker(ref chestMarker, "Chest", ChestColor, layout.Chest);
 
             // Enemies on the generator's cells, cycling the cast.
             var opponents = CreatureCatalog.Opponents;
@@ -269,74 +267,49 @@ namespace SlimesRevenge
         {
             spawner?.OnSlimeRound(!turnManager.Session.IsOccupied(spawner.Cell), SpawnRoamer);
 
-            if (chestCell != null && slime != null && slime.Cell == chestCell)
+            if (chest == null)
+            {
+                return;
+            }
+
+            if (!chest.IsOpened && slime != null && slime.Cell == chest.Chest)
             {
                 OpenChest();
             }
 
-            // The mimic room stays closed until the mimic is dead.
-            if (mimic != null && !mimic.IsAlive && chestDoor != null)
+            if (chest.UpdateDoor(Map, turnManager.Session.IsOccupied))
             {
-                Map.SetTerrain(chestDoor.Value, TerrainType.Grass);
-                PaintCell(chestDoor.Value);
-                mimic = null;
+                PaintCell(chest.Door);
             }
         }
 
         /// <summary>
-        /// The slime steps on the chest: with the difficulty's mimic chance an enemy appears in
-        /// the closed room and the door is walled until it dies; otherwise the chest leaves a
-        /// tank of three drinks of one liquid (a placeholder until loot is designed).
+        /// The slime stands on the chest: a mimic (the room is closed until it dies, see
+        /// <see cref="ChestRoom.UpdateDoor"/>) or a tank of three drinks of the loot liquid.
         /// </summary>
         private void OpenChest()
         {
-            var cell = chestCell.Value;
-            chestCell = null;
             PlaceTileMarker(ref chestMarker, "Chest", ChestColor, null);
-            var rng = turnManager.Rng;
-            if (rng.Pick(100) < DifficultyRules.MimicChance(activeRun.Difficulty))
+            var outcome = chest.Open(
+                turnManager.Rng,
+                activeRun.Difficulty,
+                turnManager.Session.IsOccupied,
+                SpawnRoamer,
+                out var loot
+            );
+            if (outcome == ChestOutcome.Mimic)
             {
-                var free = new List<Vector2Int>();
-                foreach (var spot in chestRoom.Value.allPositionsWithin)
-                {
-                    if (spot != cell && !turnManager.Session.IsOccupied(spot))
-                    {
-                        free.Add(spot);
-                    }
-                }
-
-                mimic = SpawnRoamer(free[rng.Pick(free.Count)]);
-                if (mimic != null && !turnManager.Session.IsOccupied(chestDoor.Value))
-                {
-                    Map.SetTerrain(chestDoor.Value, TerrainType.Wall);
-                    PaintCell(chestDoor.Value);
-                }
-
                 ActionLog.BeginKey(TextKey.LogChestMimic);
                 ActionLog.End();
                 return;
             }
 
-            var loot = SubstanceCatalog.Samples;
-            var kinds = new List<Substance>();
-            foreach (var sample in loot)
-            {
-                if (!(sample is Water))
-                {
-                    kinds.Add(sample);
-                }
-            }
-
-            var drink = kinds[rng.Pick(kinds.Count)];
             Map.Floor.TryPlaceFountain(
-                cell,
-                Fountain.Tank(
-                    SubstanceCatalog.Create(drink),
-                    SubstanceCatalog.Create(drink),
-                    SubstanceCatalog.Create(drink)
-                )
+                chest.Chest,
+                Fountain.Tank(loot, loot.Clone(), loot.Clone())
             );
-            ActionLog.BeginKey(TextKey.LogChestLoot, ActionLogPart.Substance(drink));
+            turnManager.RefreshFloor();
+            ActionLog.BeginKey(TextKey.LogChestLoot, ActionLogPart.Substance(loot));
             ActionLog.End();
         }
 

@@ -151,8 +151,9 @@ namespace SlimesRevenge
                 x += size.x;
             }
 
-            // Rows above the band leave room for a chest room on any level.
-            var world = new World(x + 1, band + 2 + ChestRise, TerrainType.Wall);
+            // On a chest level, rows above the band leave room for the chest room.
+            var rise = IsChestLevel(level) ? ChestRise : 0;
+            var world = new World(x + 1, band + 2 + rise, TerrainType.Wall);
             foreach (var room in rooms)
             {
                 foreach (var cell in room.allPositionsWithin)

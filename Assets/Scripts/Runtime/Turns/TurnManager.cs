@@ -490,6 +490,9 @@ namespace SlimesRevenge
             RefreshFloorViews();
         }
 
+        /// <summary>Redraws puddles and fountains after something outside a turn changed the floor.</summary>
+        public void RefreshFloor() => RefreshFloorViews();
+
         private void RefreshFloorViews()
         {
             ClearViews(puddleViews);

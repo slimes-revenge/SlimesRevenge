@@ -8,9 +8,143 @@ namespace SlimesRevenge.Tests
     /// a chest is a mimic 25 / 50 / 75 % by difficulty
     /// (docs/design/level-generator.md#secret-rooms-and-chests).
     /// </summary>
-    public class ChestRoomTests
+    public class ChestRoomTests : SpawnFixture
     {
         private const int Seeds = 60;
+
+        private static readonly RectInt Room = new RectInt(4, 5, 3, 3);
+        private static readonly Vector2Int ChestCell = new Vector2Int(5, 6);
+        private static readonly Vector2Int Door = new Vector2Int(5, 4);
+
+        /// <summary>Returns the queued values in order (then 0).</summary>
+        private sealed class QueuedRng : IRng
+        {
+            private readonly System.Collections.Generic.Queue<int> picks;
+
+            public QueuedRng(params int[] picks)
+            {
+                this.picks = new System.Collections.Generic.Queue<int>(picks);
+            }
+
+            public int Pick(int count) =>
+                picks.Count > 0 ? Mathf.Min(picks.Dequeue(), count - 1) : 0;
+
+            public bool WanderRatherThanIdle() => false;
+        }
+
+        private static World OpenWorld()
+        {
+            var world = new World(10, 10, TerrainType.Wall);
+            foreach (var cell in Room.allPositionsWithin)
+            {
+                world.SetTerrain(cell, TerrainType.Grass);
+            }
+
+            world.SetTerrain(Door, TerrainType.Grass);
+            return world;
+        }
+
+        [Test]
+        public void AMimic_AppearsInTheRoom_AndTheDoorClosesUntilItDies()
+        {
+            var world = OpenWorld();
+            var chest = new ChestRoom(Room, ChestCell, Door);
+            Creature mimic = null;
+
+            var outcome = chest.Open(
+                new QueuedRng(0, 2),
+                Difficulty.Easy,
+                _ => false,
+                cell => mimic = Body(cell),
+                out var loot
+            );
+
+            Assert.AreEqual(ChestOutcome.Mimic, outcome);
+            Assert.IsNull(loot);
+            Assert.IsTrue(Room.Contains(mimic.Cell));
+            Assert.AreNotEqual(ChestCell, mimic.Cell);
+
+            Assert.IsTrue(chest.UpdateDoor(world, _ => false));
+            Assert.IsTrue(world.IsWall(Door), "No running out while the mimic lives.");
+
+            mimic.Die();
+            Assert.IsTrue(chest.UpdateDoor(world, _ => false));
+            Assert.IsFalse(world.IsWall(Door), "The door opens once the mimic is dead.");
+        }
+
+        [Test]
+        public void ADoorWithSomeoneInIt_ClosesAsSoonAsItIsFree()
+        {
+            var world = OpenWorld();
+            var chest = new ChestRoom(Room, ChestCell, Door);
+            chest.Open(new QueuedRng(0), Difficulty.Hard, _ => false, Body, out _);
+
+            Assert.IsFalse(chest.UpdateDoor(world, cell => cell == Door));
+            Assert.IsFalse(world.IsWall(Door));
+
+            Assert.IsTrue(chest.UpdateDoor(world, _ => false));
+            Assert.IsTrue(world.IsWall(Door));
+        }
+
+        [Test]
+        public void AMimicThatIsGone_OpensTheDoor()
+        {
+            var world = OpenWorld();
+            var chest = new ChestRoom(Room, ChestCell, Door);
+            Creature mimic = null;
+            chest.Open(
+                new QueuedRng(0),
+                Difficulty.Normal,
+                _ => false,
+                c => mimic = Body(c),
+                out _
+            );
+            chest.UpdateDoor(world, _ => false);
+
+            Object.DestroyImmediate(mimic.gameObject);
+
+            Assert.IsTrue(chest.UpdateDoor(world, _ => false));
+            Assert.IsFalse(world.IsWall(Door));
+        }
+
+        [Test]
+        public void AboveTheMimicChance_TheChestGivesLoot_NotWaterOrBlood()
+        {
+            for (var kind = 0; kind < 8; kind++)
+            {
+                var world = OpenWorld();
+                var chest = new ChestRoom(Room, ChestCell, Door);
+                var outcome = chest.Open(
+                    new QueuedRng(99, kind),
+                    Difficulty.Hard,
+                    _ => false,
+                    Body,
+                    out var loot
+                );
+
+                Assert.AreEqual(ChestOutcome.Loot, outcome);
+                Assert.IsNotNull(loot);
+                Assert.IsFalse(loot is Water || loot is Blood, $"{loot}");
+                Assert.IsFalse(chest.UpdateDoor(world, _ => false));
+                Assert.IsFalse(world.IsWall(Door));
+            }
+        }
+
+        [Test]
+        public void AFullRoom_GivesLootInsteadOfAMimic()
+        {
+            var chest = new ChestRoom(Room, ChestCell, Door);
+            var outcome = chest.Open(
+                new QueuedRng(0),
+                Difficulty.Hard,
+                _ => true,
+                Body,
+                out var loot
+            );
+
+            Assert.AreEqual(ChestOutcome.Loot, outcome);
+            Assert.IsNotNull(loot);
+        }
 
         [TestCase(Difficulty.Easy, 25)]
         [TestCase(Difficulty.Normal, 50)]
