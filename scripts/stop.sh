@@ -7,7 +7,8 @@
 #   ./scripts/stop.sh
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# -P: the real path, as the editor gets it, even when called through a symlinked checkout.
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 
 unity_pids() {
   pgrep -f "Unity.app/Contents/MacOS/Unity -projectPath ${ROOT}" || true

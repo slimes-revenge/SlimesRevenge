@@ -30,6 +30,8 @@ Keep three statements apart: **test written**, **test run**, **test passed**. "V
 - Never write code on `dev`, `main` or someone else's branch. Check `git branch --show-current` right before every commit and push; if it is not the task's branch, stop.
 - Commit messages follow conventional commits (`fix:`, `feat:`, `feat!:` / `BREAKING CHANGE:`, `chore:`, `docs:`, `test:`, `ci:`), one logical change per commit. Art, vendor libraries and scenes go into their own commits, not mixed with gameplay code.
 - A pull request targets `dev`. Its description says what changes and why, how it was verified (commands and results), and what is not verified.
+- **`dev` is the working branch** (default), where all work lands. **`main` is the release branch.** A release is a `dev` → `main` merge, made only on the owner's decision; that pull request runs the CI build for both devices (`build.yml`, Android and iOS).
+- **Outside a release there are no CI builds and no CI runs:** no `workflow_dispatch`, no re-run of a workflow, not even to check a change. All tests and every development build run on the local machine (`editmode-tests` skill, `scripts/build.sh`).
 - Do not force-push shared branches and do not rewrite pushed history. Tags are not deleted without the user's yes.
 - Pull requests are merged with **squash** (one commit per PR on `dev`).
 - Work in the repository's main checkout on a task branch: no git worktrees, temporary clones or side checkouts. Uncommitted changes found there are shown to the user, not routed around.

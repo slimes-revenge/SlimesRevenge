@@ -127,6 +127,8 @@ The **agent shell is not a place to own the editor**. Starting `Unity &` there d
 - `play.sh` stops any prior editor for this project, clears `Temp/__Backupscenes` + `Assets/_Recovery`, then launches.
 - Optional: `PLAY_READY_MAX_SEC` (default `300`), `UNITY_EDITOR`.
 - `RunConfig` for `--duel` / `--campaign` survives play-mode domain reload via Editor `SessionState` (`RunConfigPlayModeBridge`) — **no disk files**.
+- The Play request itself also lives in `SessionState` (`MobileBuilder.PlayScene`) and is resumed from `[InitializeOnLoadMethod]` once the editor is idle; the `[Play]` / `[PlayReady] Splash` lines come from a `playModeStateChanged` handler subscribed the same way. Any subscription made before a script reload is lost, so never rely on `delayCall` or a one-off subscription here.
+- The scripts resolve the project with `pwd -P`, so they find the editor even when called through the old symlinked checkout path.
 
 Agent rules:
 - After `./scripts/play.sh …`, trust exit `0` + the `READY:` line. Do **not** poll Unity logs yourself.

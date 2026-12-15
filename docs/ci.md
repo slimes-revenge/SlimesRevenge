@@ -2,20 +2,20 @@
 
 GitHub Actions in `.github/workflows/`. The base branch is `dev`; releases go to `main`.
 
-**CI on pull requests is temporarily off** (Oleg's decision, 2026-11-26): docs need no CI and the game has nothing to test yet. `test.yml` runs only by hand; `build.yml` builds Android and iOS on a pull request to `main`. Before every PR run `./scripts/format.sh check` and the EditMode tests locally. To restore: put back the `push`/`pull_request` triggers kept as a comment in `test.yml`, the `test` job and `needs: test` in `build.yml`, and the required checks `test / Test` and `Format` on `dev`. Restore when gameplay code lands.
+**CI on pull requests is temporarily off** (Oleg's decision, 2026-11-26): docs need no CI and the game has nothing to test yet. `test.yml` has only a manual trigger and is not run during development; `build.yml` builds Android and iOS on the release pull request to `main`. The manual triggers exist for a release only (re-running a failed release build), never to check work on `dev`. Before every PR run `./scripts/format.sh check` and the EditMode tests locally. To restore: put back the `push`/`pull_request` triggers kept as a comment in `test.yml`, the `test` job and `needs: test` in `build.yml`, and the required checks `test / Test` and `Format` on `dev`. Restore when gameplay code lands.
 
 ## Workflows
 
 | Workflow | Trigger | Jobs |
 | --- | --- | --- |
 | `test.yml` | manual only (temporarily) | `test` (EditMode, via `unity-editmode.yml`), `format` (CSharpier) |
-| `build.yml` | PR to `main`; manual | `build` for Android and iOS (the `test` job is temporarily off) |
+| `build.yml` | PR to `main` (a release); manual for a release only | `build` for Android and iOS (the `test` job is temporarily off) |
 | `unity-editmode.yml` | `workflow_call` only | EditMode tests in GameCI |
 | `activation.yml` | manual | requests a Unity manual activation file |
 
 `dev` is protected, with no required checks while CI is off (normally `test / Test` and `Format`, `strict` off; admins can bypass). A direct push to `dev` is rejected for non-admins; admins bypass the protection, so agents still never push to `dev` (`workflow` rule).
 
-Mobile builds run only from `build.yml`, so work on `dev` never builds Android or iOS. A concurrency group per workflow and ref cancels the older run when a new push arrives.
+CI builds (`build.yml`) run only for a release (a PR to `main`). Nobody dispatches `build.yml` by hand to check work on `dev`: every build during development is local (`scripts/build.sh`). A concurrency group per workflow and ref cancels the older run when a new push arrives.
 
 ## EditMode job (`unity-editmode.yml`)
 
@@ -41,4 +41,4 @@ Mobile builds run only from `build.yml`, so work on `dev` never builds Android o
 
 ## Locally
 
-The Mac editor here has no Android or iOS modules. `./scripts/build.sh OSX` checks that player scripts compile outside the editor; mobile builds are checked only in CI.
+All development builds run here with `scripts/build.sh` (`OSX`, `Android`, `iOS`, `iOSSimulator`). An Android or iOS build needs that platform's module in the Unity Editor install (`/Applications/Unity/Hub/Editor/<version>/PlaybackEngines/`); without it only `./scripts/build.sh OSX` runs, which checks that player scripts compile outside the editor.
