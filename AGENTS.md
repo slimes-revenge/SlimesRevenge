@@ -59,6 +59,12 @@ Rules live in [`.claude/rules/`](.claude/rules/). Rules without `paths` always a
 | [`behavior-astar-architecture`](.claude/rules/behavior-astar-architecture.md) | Mob turn AI: **Unity Behavior** chooses *what*, **A* Pathfinding Project** chooses *where*. No DIY chase heuristics. |
 | [`dependency-inversion`](.claude/rules/dependency-inversion.md) | Statuses apply via hooks; board/occupied does not require a controlled player. |
 
+Repository-only rules live in [`.agents/rules/`](.agents/rules/). They belong to the game and are read by every session that designs or balances it (lore, balance, the simulator, the game).
+
+| Rule | Intent |
+| --- | --- |
+| [`design-and-balance`](.agents/rules/design-and-balance.md) | Reading simulator results (intervals, same-seed flips, bot changes) and designing (pillars, attention budget, teach before test, one owner per number). |
+
 Skills live in [`.claude/skills/`](.claude/skills/):
 
 | Skill | Use |
