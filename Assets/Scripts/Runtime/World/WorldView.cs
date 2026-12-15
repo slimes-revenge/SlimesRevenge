@@ -87,6 +87,7 @@ namespace SlimesRevenge
 
             activeRun = run;
             pendingLoadout = run.Loadout;
+            GameSettings.Mode = run.Mode;
 
             if (activeRun.Kind == RunKind.Duel)
             {

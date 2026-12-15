@@ -4,7 +4,9 @@ What happens when the slime is defeated, by game mode.
 
 ## Modes
 
-`GameSettings.Mode` (`GameMode.Hardcore` by default, `GameMode.Softcore`). Nothing in the game sets `Softcore` yet: no menu option or run config selects it, so in a normal run every defeat is a game over. Tests set it directly.
+- `GameMode.Softcore` — the main mode: a defeat revives the slime. `GameMode.IronMan` — a defeat ends the run. Iron Man is not a difficulty (Hard is not Iron Man).
+- A new campaign asks for the mode after the difficulty (Main menu → Campaign → difficulty → Softcore / Iron Man). `RunConfig.Mode` carries it (default Softcore) and survives the editor's domain reload; `WorldView` sets `GameSettings.Mode` from it when the run starts, and nothing changes it during the run.
+- A duel is always Iron Man: a sandbox fight that ends on a defeat.
 
 ## Defeat flow
 
@@ -12,7 +14,7 @@ What happens when the slime is defeated, by game mode.
 
 1. `IsGameOver = true`, the player creature `Die()`s, `PlayerDefeated` fires.
 2. In `Softcore`, if `TrySoftcoreContinue` is bound and returns `true`, `IsGameOver` goes back to `false` and the run continues on the same board.
-3. Otherwise (`Hardcore`, nothing bound, or the revive failed) the `GameOverScreen` is shown and the run returns to the main menu.
+3. Otherwise (`IronMan`, nothing bound, or the revive failed) the `GameOverScreen` is shown and the run returns to the main menu.
 
 `WorldView` binds `TrySoftcoreContinue` to `SoftcoreRevive.TryContinue(turnManager, slime, Map)` in both the campaign and the duel bootstrap, before `TurnManager.Bind`.
 

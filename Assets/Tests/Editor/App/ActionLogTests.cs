@@ -38,13 +38,13 @@ namespace SlimesRevenge.Tests
         }
 
         [Test]
-        public void AnnounceRunStarted_CampaignHardcore_WritesBanner()
+        public void AnnounceRunStarted_CampaignIronMan_WritesBanner()
         {
-            GameSettings.Mode = GameMode.Hardcore;
+            GameSettings.Mode = GameMode.IronMan;
             ActionLog.AnnounceRunStarted(RunKind.Campaign);
 
             var dump = ActionLog.Dump();
-            StringAssert.Contains("Campaign started in Hardcore mode", dump);
+            StringAssert.Contains("Campaign started in Iron Man mode", dump);
             Assert.AreEqual(1, ActionLog.Entries.Count);
             Assert.AreEqual(ActionLogStyle.Banner, ActionLog.Entries[0].HeadlineLine.Style);
         }
@@ -60,7 +60,7 @@ namespace SlimesRevenge.Tests
             }
             finally
             {
-                GameSettings.Mode = GameMode.Hardcore;
+                GameSettings.Mode = GameMode.IronMan;
             }
         }
 
@@ -75,7 +75,7 @@ namespace SlimesRevenge.Tests
             }
             finally
             {
-                GameSettings.Mode = GameMode.Hardcore;
+                GameSettings.Mode = GameMode.IronMan;
             }
         }
 

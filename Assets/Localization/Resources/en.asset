@@ -391,7 +391,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 97
-    m_Localized: Hardcore
+    m_Localized: Iron Man
     m_Metadata:
       m_Items: []
   - m_Id: 98
@@ -540,5 +540,9 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 134
     m_Localized: Run complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 135
+    m_Localized: Mode
     m_Metadata:
       m_Items: []

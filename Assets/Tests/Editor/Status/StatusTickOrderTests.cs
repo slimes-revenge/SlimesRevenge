@@ -20,7 +20,7 @@ namespace SlimesRevenge.Tests
             }
 
             spawned.Clear();
-            GameSettings.Mode = GameMode.Hardcore;
+            GameSettings.Mode = GameMode.IronMan;
         }
 
         [Test]
@@ -44,7 +44,7 @@ namespace SlimesRevenge.Tests
         }
 
         [Test]
-        public void PlayerStatusDeath_TriggersGameOverHardcore()
+        public void PlayerStatusDeath_TriggersGameOverIronMan()
         {
             var slime = SpawnObject("Slime").AddComponent<Slime>();
             slime.PlaceOn(new Vector2Int(4, 0));
