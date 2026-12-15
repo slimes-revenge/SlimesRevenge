@@ -177,6 +177,7 @@ namespace SlimesRevenge
                     continue;
                 }
 
+                DifficultyRules.ApplyTo(foe, activeRun.Difficulty);
                 CreatureSpriteAnimator.PlayWalk(foe, center);
                 spawned.Add(foe);
             }

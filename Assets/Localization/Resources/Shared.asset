@@ -515,6 +515,22 @@ MonoBehaviour:
     m_Key: game.keep_playing
     m_Metadata:
       m_Items: []
+  - m_Id: 129
+    m_Key: menu.difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 130
+    m_Key: difficulty.easy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 131
+    m_Key: difficulty.normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 132
+    m_Key: difficulty.hard
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

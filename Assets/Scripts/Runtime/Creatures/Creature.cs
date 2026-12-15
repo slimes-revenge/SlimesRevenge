@@ -99,6 +99,11 @@ namespace SlimesRevenge
             speed = Mathf.Max(1, value);
         }
 
+        public void SetVisionRange(int value)
+        {
+            visionRange = Mathf.Max(0, value);
+        }
+
         public void SetMaxHitPoints(int value)
         {
             maxHitPoints = Mathf.Max(0, value);

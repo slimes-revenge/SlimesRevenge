@@ -518,3 +518,19 @@ MonoBehaviour:
     m_Localized: Keep playing
     m_Metadata:
       m_Items: []
+  - m_Id: 129
+    m_Localized: Difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 130
+    m_Localized: Easy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 131
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 132
+    m_Localized: Hard
+    m_Metadata:
+      m_Items: []
