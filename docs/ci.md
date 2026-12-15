@@ -15,7 +15,7 @@ GitHub Actions in `.github/workflows/`. The base branch is `dev`; releases go to
 
 `dev` is protected, with no required checks while CI is off (normally `test / Test` and `Format`, `strict` off; admins can bypass). A direct push to `dev` is rejected for non-admins; admins bypass the protection, so agents still never push to `dev` (`workflow` rule).
 
-Mobile builds run only from `build.yml`, so work on `dev` never builds Android or iOS. A concurrency group per workflow and ref cancels the older run when a new push arrives.
+CI builds (`build.yml`) run only for a release (a PR to `main`). Nobody dispatches `build.yml` by hand to check work on `dev`: every build during development is local (`scripts/build.sh`). A concurrency group per workflow and ref cancels the older run when a new push arrives.
 
 ## EditMode job (`unity-editmode.yml`)
 
@@ -41,4 +41,4 @@ Mobile builds run only from `build.yml`, so work on `dev` never builds Android o
 
 ## Locally
 
-The Mac editor here has no Android or iOS modules. `./scripts/build.sh OSX` checks that player scripts compile outside the editor; mobile builds are checked only in CI.
+All development builds run here with `scripts/build.sh` (`OSX`, `Android`, `iOS`, `iOSSimulator`). An Android or iOS build needs that platform's module in the Unity Editor install (`/Applications/Unity/Hub/Editor/<version>/PlaybackEngines/`); without it only `./scripts/build.sh OSX` runs, which checks that player scripts compile outside the editor.

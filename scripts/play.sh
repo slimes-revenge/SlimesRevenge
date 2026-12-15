@@ -17,7 +17,8 @@
 # and .claude/rules/play-mode-unity.md.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# -P: the real path, so stop.sh and pgrep match the editor even through a symlinked checkout.
+ROOT="$(cd "$(dirname "$0")/.." && pwd -P)"
 UNITY="${UNITY_EDITOR:-/Applications/Unity/Hub/Editor/6000.5.10f1/Unity.app/Contents/MacOS/Unity}"
 MODE="${1:-}"
 MAX_SEC="${PLAY_READY_MAX_SEC:-300}"

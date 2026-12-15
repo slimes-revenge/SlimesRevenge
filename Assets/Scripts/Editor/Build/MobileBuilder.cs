@@ -82,12 +82,41 @@ namespace SlimesRevenge.Editor
                 );
             }
 
+            // The request lives in SessionState: a script reload after -executeMethod (the
+            // startup refresh) would drop a delayCall and Play would never start.
+            SessionState.SetBool(PendingPlayKey, true);
+            WatchPlayMode();
+        }
+
+        private const string PendingPlayKey = "SlimesRevenge.PendingPlay";
+
+        /// <summary>
+        /// Every script reload drops editor subscriptions, so they are made again on each
+        /// domain load: a pending Play request is resumed, and entering Play Mode prints the
+        /// ready line <c>scripts/play.sh</c> waits for.
+        /// </summary>
+        [InitializeOnLoadMethod]
+        private static void WatchPlayMode()
+        {
             EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
-            EditorApplication.delayCall += () =>
+            EditorApplication.update -= EnterPlayWhenIdle;
+            if (SessionState.GetBool(PendingPlayKey, false))
             {
-                EditorApplication.isPlaying = true;
-            };
+                EditorApplication.update += EnterPlayWhenIdle;
+            }
+        }
+
+        private static void EnterPlayWhenIdle()
+        {
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                return;
+            }
+
+            EditorApplication.update -= EnterPlayWhenIdle;
+            SessionState.EraseBool(PendingPlayKey);
+            EditorApplication.isPlaying = true;
         }
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)
@@ -97,7 +126,6 @@ namespace SlimesRevenge.Editor
                 return;
             }
 
-            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
             var cam = Camera.main ?? UnityEngine.Object.FindAnyObjectByType<Camera>();
             var scene = SceneManager.GetActiveScene().path;
             if (cam == null || !cam.enabled || !cam.gameObject.activeInHierarchy)
