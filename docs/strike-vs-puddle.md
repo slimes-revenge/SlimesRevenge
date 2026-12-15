@@ -18,7 +18,7 @@
 | Poison | `Power` 1 | `Poisoned` (не на `Poisonous`) |
 | Acid | `Power` 1 + `Corrosion` 1 | `Corroding` (пульсы: броня → HP); удар: сначала strip, потом Power vs DR |
 | Blood | `Power` 1 | `NotifyReceivedSubstance` → `Vampirism` если есть (+2 HP после урона, если цель жива: носителя с 2+ HP ударом Blood не убить) |
-| Lava | `Power` 1, ×2 за каждый `Flammable` (×2^N; по дизайну — складывать, [design/substances.md](design/substances.md#stacking)) | `Burning` (пульсы в HP, броню не трогает) |
+| Lava | `Power` 1, +100% за каждый `Flammable`, бонусы складываются (один ×2, два ×3; [design/substances.md](design/substances.md#stacking)) | `Burning` (пульсы в HP, броню не трогает) |
 | Mercury | `Power` 1 | ничего |
 
 Каждое попадание вешает новый экземпляр статуса — они стакаются по силе, так задумано: [status-effects.md](status-effects.md#накопление-стак).
