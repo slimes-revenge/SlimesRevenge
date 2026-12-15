@@ -105,7 +105,7 @@ namespace SlimesRevenge
                 font,
                 I18n.GetOr(TextKey.MenuCampaign, "Campaign"),
                 new Vector2(0f, -30f),
-                StartCampaign
+                ShowDifficulty
             );
             MenuUi.AddFloatingButton(
                 host,
@@ -123,9 +123,46 @@ namespace SlimesRevenge
             );
         }
 
-        private void StartCampaign()
+        private void ShowDifficulty()
         {
-            RunConfig.SetCampaign();
+            ClearContent();
+            MenuUi.AddFloatingLabel(
+                host,
+                font,
+                I18n.GetOr(TextKey.MenuDifficulty, "Difficulty"),
+                26,
+                new Vector2(0f, 90f)
+            );
+            var choices = new[]
+            {
+                (Difficulty.Easy, TextKey.DifficultyEasy, "Easy"),
+                (Difficulty.Normal, TextKey.DifficultyNormal, "Normal"),
+                (Difficulty.Hard, TextKey.DifficultyHard, "Hard"),
+            };
+            for (var i = 0; i < choices.Length; i++)
+            {
+                var (difficulty, key, fallback) = choices[i];
+                MenuUi.AddFloatingButton(
+                    host,
+                    font,
+                    I18n.GetOr(key, fallback),
+                    new Vector2(0f, 30f - 60f * i),
+                    () => StartCampaign(difficulty)
+                );
+            }
+
+            MenuUi.AddFloatingButton(
+                host,
+                font,
+                I18n.Get(TextKey.UiBack),
+                new Vector2(0f, FooterY),
+                ShowRoot
+            );
+        }
+
+        private void StartCampaign(Difficulty difficulty)
+        {
+            RunConfig.SetCampaign(difficulty);
             AppNavigation.GoToGame();
         }
 

@@ -19,6 +19,7 @@ Knowledge notes about the game and the code.
 - [armor.md](armor.md) — armor, corrosion, damage reduction.
 - [cell-menu.md](cell-menu.md) — the cell action menu.
 - [softcore-revive.md](softcore-revive.md) — defeat in Hardcore vs Softcore, what a revive restores.
+- [difficulty.md](difficulty.md) — Easy / Normal / Hard for a campaign run and what each changes.
 
 ## Architecture
 

@@ -33,6 +33,9 @@ namespace SlimesRevenge
 
         public CreatureKind Opponent { get; private set; }
 
+        /// <summary>Campaign difficulty; a duel keeps the default.</summary>
+        public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
+
         /// <summary>
         /// Cloned substance units for duel slime (length = <see cref="LoadoutSlots"/>).
         /// Null for campaign — slime keeps <see cref="Slime.FillStarting"/>.
@@ -41,13 +44,14 @@ namespace SlimesRevenge
 
         public static bool HasPending => pending != null;
 
-        public static void SetCampaign()
+        public static void SetCampaign(Difficulty difficulty = Difficulty.Normal)
         {
             pending = new RunConfig
             {
                 Kind = RunKind.Campaign,
                 Opponent = CreatureKind.Slime,
                 Loadout = null,
+                Difficulty = difficulty,
             };
 #if UNITY_EDITOR
             EditorPersistSession();
@@ -216,6 +220,8 @@ namespace SlimesRevenge
                 }
             }
 
+            sb.Append('|');
+            sb.Append(config.Difficulty);
             return sb.ToString();
         }
 
@@ -252,11 +258,17 @@ namespace SlimesRevenge
                 }
             }
 
+            if (parts.Length < 4 || !Enum.TryParse(parts[3], out Difficulty difficulty))
+            {
+                difficulty = Difficulty.Normal;
+            }
+
             return new RunConfig
             {
                 Kind = kind,
                 Opponent = opponent,
                 Loadout = loadout,
+                Difficulty = difficulty,
             };
         }
 

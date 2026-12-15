@@ -12,6 +12,10 @@ namespace SlimesRevenge
         public const string GameExitConfirm = "game.exit_confirm";
         public const string GameExit = "game.exit";
         public const string GameKeepPlaying = "game.keep_playing";
+        public const string MenuDifficulty = "menu.difficulty";
+        public const string DifficultyEasy = "difficulty.easy";
+        public const string DifficultyNormal = "difficulty.normal";
+        public const string DifficultyHard = "difficulty.hard";
         public const string SubstanceWater = "substance.water";
         public const string SubstanceOil = "substance.oil";
         public const string SubstancePoison = "substance.poison";
@@ -170,6 +174,10 @@ namespace SlimesRevenge
             GameExitConfirm,
             GameExit,
             GameKeepPlaying,
+            MenuDifficulty,
+            DifficultyEasy,
+            DifficultyNormal,
+            DifficultyHard,
             SubstanceWater,
             SubstanceOil,
             SubstancePoison,
