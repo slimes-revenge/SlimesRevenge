@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace SlimesRevenge
 {
     /// <summary>
-    /// Always-on HUD exit for duel and campaign (same Game scene) → Main menu.
+    /// Always-on HUD exit for duel and campaign (same Game scene) → confirm → Main menu.
     /// </summary>
     public sealed class ExitHud : MonoBehaviour
     {
@@ -43,7 +43,7 @@ namespace SlimesRevenge
                 font,
                 label,
                 Vector2.zero,
-                AppNavigation.GoToMainMenu,
+                () => ExitConfirmCard.Open(AppNavigation.GoToMainMenu),
                 ButtonWidth,
                 ButtonHeight
             );

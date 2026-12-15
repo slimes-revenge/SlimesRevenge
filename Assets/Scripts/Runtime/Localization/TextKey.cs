@@ -9,6 +9,9 @@ namespace SlimesRevenge
         public const string MenuInfo = "menu.info";
         public const string GameOver = "game.over";
         public const string GameMenu = "game.menu";
+        public const string GameExitConfirm = "game.exit_confirm";
+        public const string GameExit = "game.exit";
+        public const string GameKeepPlaying = "game.keep_playing";
         public const string SubstanceWater = "substance.water";
         public const string SubstanceOil = "substance.oil";
         public const string SubstancePoison = "substance.poison";
@@ -164,6 +167,9 @@ namespace SlimesRevenge
             MenuInfo,
             GameOver,
             GameMenu,
+            GameExitConfirm,
+            GameExit,
+            GameKeepPlaying,
             SubstanceWater,
             SubstanceOil,
             SubstancePoison,
