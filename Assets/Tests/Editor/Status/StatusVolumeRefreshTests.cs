@@ -29,10 +29,10 @@ namespace SlimesRevenge.Tests
         [Test]
         public void RefreshStatuses_FirstBurnAtFlammableDouble_DropsOilDominance_SecondBurnIsSingle()
         {
-            // Tip = oil (newest). 8 oil / 10 = 80% → Forever Flammable.
-            // First Burning pops 2 oil → 6/8 → dominance lost → Forever cleared mid-queue.
+            // Tip = oil (newest). 6 oil / 10 = 60% → Forever Flammable.
+            // First Burning pops 2 oil → 4/8 → dominance lost → Forever cleared mid-queue.
             // Second Burning must pulse at ×1.
-            var slime = SpawnOilDominantSlime(oilCount: 8, waterUnder: 2);
+            var slime = SpawnOilDominantSlime(oilCount: 6, waterUnder: 4);
             Assert.IsTrue(slime.FindStatus<Flammable>().Permanent);
             Assert.AreEqual(10, slime.Volume.UnitCount);
 
@@ -42,8 +42,8 @@ namespace SlimesRevenge.Tests
             slime.RefreshStatuses();
 
             Assert.AreEqual(7, slime.Volume.UnitCount);
-            Assert.AreEqual(5, slime.Volume.CountOf<Oil>());
-            Assert.AreEqual(2, slime.Volume.CountOf<Water>());
+            Assert.AreEqual(3, slime.Volume.CountOf<Oil>());
+            Assert.AreEqual(4, slime.Volume.CountOf<Water>());
             Assert.IsFalse(slime.Volume.TryDominant(out _));
             Assert.IsNull(slime.FindStatus<Flammable>());
             Assert.IsTrue(slime.IsAlive);
@@ -67,7 +67,7 @@ namespace SlimesRevenge.Tests
         [Test]
         public void MessOil_LosesForeverFlammable_BeforeNextRefreshStatuses_BurnIsSingle()
         {
-            var slime = SpawnOilDominantSlime(oilCount: 8, waterUnder: 2);
+            var slime = SpawnOilDominantSlime(oilCount: 6, waterUnder: 4);
             Assert.IsTrue(slime.FindStatus<Flammable>().Permanent);
 
             var turns = SpawnObject("Turns").AddComponent<TurnManager>();
@@ -76,7 +76,7 @@ namespace SlimesRevenge.Tests
 
             Assert.IsTrue(turns.TryMakeMess(new Oil()));
             Assert.AreEqual(9, slime.Volume.UnitCount);
-            Assert.AreEqual(7, slime.Volume.CountOf<Oil>());
+            Assert.AreEqual(5, slime.Volume.CountOf<Oil>());
             Assert.IsFalse(slime.Volume.TryDominant(out _));
             Assert.IsNull(slime.FindStatus<Flammable>());
 
@@ -89,7 +89,7 @@ namespace SlimesRevenge.Tests
         [Test]
         public void MessOil_ThenCollect_RestoresForeverFlammable()
         {
-            var slime = SpawnOilDominantSlime(oilCount: 8, waterUnder: 2);
+            var slime = SpawnOilDominantSlime(oilCount: 6, waterUnder: 4);
             var turns = SpawnObject("Turns").AddComponent<TurnManager>();
             turns.Rng = new FixedRng();
             turns.Bind(World.CreateGrass(3), slime);
@@ -99,14 +99,14 @@ namespace SlimesRevenge.Tests
 
             Assert.IsTrue(turns.TryCollectPuddle());
             Assert.AreEqual(10, slime.Volume.UnitCount);
-            Assert.AreEqual(8, slime.Volume.CountOf<Oil>());
+            Assert.AreEqual(6, slime.Volume.CountOf<Oil>());
             Assert.IsTrue(slime.FindStatus<Flammable>().Permanent);
         }
 
         [Test]
         public void OpponentLavaHit_OnOilDominant_RefreshVolume_AfterDamage()
         {
-            var slime = SpawnOilDominantSlime(oilCount: 8, waterUnder: 2);
+            var slime = SpawnOilDominantSlime(oilCount: 6, waterUnder: 4);
             Assert.IsTrue(slime.FindStatus<Flammable>().Permanent);
 
             var attacker = SpawnSlimeWith(new Lava(), new Lava());
@@ -122,7 +122,7 @@ namespace SlimesRevenge.Tests
         [Test]
         public void SpendOilAttack_RefreshVolume_ClearsForeverFlammable_AtThreshold()
         {
-            var slime = SpawnOilDominantSlime(oilCount: 8, waterUnder: 2);
+            var slime = SpawnOilDominantSlime(oilCount: 6, waterUnder: 4);
             var rat = Spawn<Rat>(Vector2Int.right);
             Assert.IsTrue(Combat.Attack(slime, rat, new Oil()));
 

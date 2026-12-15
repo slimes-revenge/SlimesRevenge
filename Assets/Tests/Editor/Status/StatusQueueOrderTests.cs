@@ -140,7 +140,7 @@ namespace SlimesRevenge.Tests
         public void DominanceChange_ClearsOilSlot_KeepsTimedBurning()
         {
             // Burning in queue; Forever Flammable / Retaliation on dominance slot only.
-            var slime = OilDominantSlime(oil: 8, waterUnder: 2, refresh: false);
+            var slime = OilDominantSlime(oil: 6, waterUnder: 4, refresh: false);
             slime.AddStatus(new Burning());
             slime.RefreshVolumeStatuses();
             Assert.IsTrue(slime.FindStatus<Flammable>().Permanent);
@@ -197,8 +197,8 @@ namespace SlimesRevenge.Tests
         [Test]
         public void TwoBurns_MidQueueDominanceDrop_SecondBurnSeesNoForeverFlammable()
         {
-            // Tip oil: first burn ×2 drops oil dominance mid-queue; second burn ×1 → 10−2−1 = 7.
-            var slime = OilDominantSlime(oil: 8, waterUnder: 2);
+            // Tip oil: first burn ×2 drops oil dominance mid-queue (4/8); second burn ×1 → 10−2−1 = 7.
+            var slime = OilDominantSlime(oil: 6, waterUnder: 4);
             Assert.IsTrue(slime.FindStatus<Flammable>().Permanent);
 
             slime.AddStatus(new Burning());
@@ -206,7 +206,7 @@ namespace SlimesRevenge.Tests
             slime.RefreshStatuses();
 
             Assert.AreEqual(7, slime.Volume.UnitCount);
-            Assert.AreEqual(5, slime.Volume.CountOf<Oil>());
+            Assert.AreEqual(3, slime.Volume.CountOf<Oil>());
             Assert.IsNull(slime.FindStatus<Flammable>());
         }
 
@@ -214,7 +214,7 @@ namespace SlimesRevenge.Tests
         public void TimedFlammable_SurvivesOilDominanceLoss_BurnStillDouble()
         {
             // Forever Flammable is cleared with dominance; timed Flammable from Apply stays in queue.
-            var slime = OilDominantSlime(oil: 8, waterUnder: 2);
+            var slime = OilDominantSlime(oil: 6, waterUnder: 4);
             slime.AddStatus(new Flammable());
             Assert.AreEqual(2, slime.CountStatus<Flammable>());
 
@@ -274,9 +274,9 @@ namespace SlimesRevenge.Tests
         [Test]
         public void MidPassBloodDominance_AppendedRegeneration_GrowsSameTurn()
         {
-            // 6 blood / 8 = 75% — no dominant. Burn tip water → 6/7 blood dominant.
-            // Regen inserted at front; Burn already pulsed → Regen pulses same pass → 7 blood + 1 water.
-            var slime = BloodWaterSlime(blood: 6, water: 2);
+            // 5 blood / 9 ≈ 55% — no dominant. Burn tip water → 5/8 ≈ 62% blood dominant.
+            // Regen inserted at front; Burn already pulsed → Regen pulses same pass → 6 blood + 3 water.
+            var slime = BloodWaterSlime(blood: 5, water: 4);
             Assert.IsFalse(slime.Volume.TryDominant(out _));
             Assert.IsNull(slime.FindStatus<Regeneration>());
 
@@ -284,9 +284,9 @@ namespace SlimesRevenge.Tests
             slime.RefreshStatuses();
 
             Assert.IsNotNull(slime.FindStatus<Regeneration>());
-            Assert.AreEqual(8, slime.Volume.UnitCount);
-            Assert.AreEqual(7, slime.Volume.CountOf<Blood>());
-            Assert.AreEqual(1, slime.Volume.CountOf<Water>());
+            Assert.AreEqual(9, slime.Volume.UnitCount);
+            Assert.AreEqual(6, slime.Volume.CountOf<Blood>());
+            Assert.AreEqual(3, slime.Volume.CountOf<Water>());
         }
 
         [Test]

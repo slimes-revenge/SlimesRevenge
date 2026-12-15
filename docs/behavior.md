@@ -69,7 +69,7 @@ Personality задаётся переопределением `Creature.Personal
 
 ### Невидимость (доминантная Mercury)
 
-- Когда Mercury доминантна у слайма (≥ 80% объёма), пассив доминанты `Invisible` (`BlocksDetectionFrom`) скрывает слайма от всех мобов.
+- Когда Mercury доминантна у слайма (≥ 60% текущего объёма), пассив доминанты `Invisible` (`BlocksDetectionFrom`) скрывает слайма от всех мобов.
 - Исключение: моб с аггро (`Aggroed`) видит слайма всегда. Аггро даёт удар слайма по мобу (`TurnManager.TryAttack` → `MarkAggro`) или собственная атака моба.
 - Итог в бою: пока слайм не ударил моба, тот его игнорирует — нет Chase, нет Attack, только Wander/Idle. Ударенный Aggressive / Passive моб помнит аггро и дальше видит слайма; Cowardly сбрасывает аггро вне ближнего боя (`ClearAggro`): кусать уже не может, но ещё до `PursuitMemoryTurns` ходов идёт к последней клетке слайма (`PursuitCell` из `CreatureHunt.AfterAct` → `Redirect` → Chase).
 - Субстанцию Mercury на ударе и в луже статусов не вешает; см. [status-effects.md](status-effects.md).

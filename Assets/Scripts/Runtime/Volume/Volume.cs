@@ -172,10 +172,10 @@ namespace SlimesRevenge
         }
 
         /// <summary>
-        /// Minimum share of units (percent) one substance needs for volume dominance.
-        /// Example: 8 of 10 = 80% qualifies; 7 of 9 ≈ 77% does not.
+        /// Affinity (dominance): the minimum share of the current volume, in percent, one
+        /// substance needs (docs/design/volume.md#affinity). 6 of 10 qualifies; 5 of 10 does not.
         /// </summary>
-        public const int DominantPercent = 80;
+        public const int DominantPercent = 60;
 
         public bool TryDominant(out Substance sample)
         {

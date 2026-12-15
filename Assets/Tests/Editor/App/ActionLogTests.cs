@@ -431,13 +431,16 @@ namespace SlimesRevenge.Tests
         {
             var player = Spawn<Slime>(Vector2Int.zero);
             player.Volume.Clear();
-            for (var i = 0; i < 8; i++)
+            for (var i = 0; i < 6; i++)
             {
                 player.Volume.Add(new Oil());
             }
 
-            player.Volume.Add(new Water());
-            player.Volume.Add(new Water());
+            for (var i = 0; i < 4; i++)
+            {
+                player.Volume.Add(new Water());
+            }
+
             player.RefreshVolumeStatuses();
             Assert.IsNotNull(player.FindStatus<Flammable>());
 
@@ -451,7 +454,7 @@ namespace SlimesRevenge.Tests
 
             var dump = ActionLog.Dump();
             StringAssert.Contains("Slime spills Oil", dump);
-            // 7 oil / 9 ≈ 77% — dominance lost.
+            // 5 oil / 9 ≈ 55% — dominance lost.
             StringAssert.Contains(I18n.Get(TextKey.LogDominanceLost), dump);
 
             var mess = ActionLog.Entries[0];
@@ -526,13 +529,17 @@ namespace SlimesRevenge.Tests
         {
             var player = Spawn<Slime>(Vector2Int.zero);
             player.Volume.Clear();
-            for (var i = 0; i < 7; i++)
+            // 5 oil / 9 ≈ 55%; the Rat's Oil makes 6 / 10 = affinity.
+            for (var i = 0; i < 5; i++)
             {
                 player.Volume.Add(new Oil());
             }
 
-            player.Volume.Add(new Water());
-            player.Volume.Add(new Water());
+            for (var i = 0; i < 4; i++)
+            {
+                player.Volume.Add(new Water());
+            }
+
             player.SetMaxHitPoints(0);
             player.RefreshVolumeStatuses();
             Assert.IsNull(player.FindStatus<Flammable>());
@@ -600,13 +607,17 @@ namespace SlimesRevenge.Tests
         {
             var player = Spawn<Slime>(Vector2Int.zero);
             player.Volume.Clear();
-            for (var i = 0; i < 7; i++)
+            // 5 oil / 9 ≈ 55%; the collected Oil makes 6 / 10 = affinity.
+            for (var i = 0; i < 5; i++)
             {
                 player.Volume.Add(new Oil());
             }
 
-            player.Volume.Add(new Water());
-            player.Volume.Add(new Water());
+            for (var i = 0; i < 4; i++)
+            {
+                player.Volume.Add(new Water());
+            }
+
             player.RefreshVolumeStatuses();
             Assert.IsNull(player.FindStatus<Flammable>());
 

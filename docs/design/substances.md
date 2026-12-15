@@ -6,7 +6,7 @@ The liquids the slime is made of: what each does, and how they relate to each ot
 
 ## Inventory (today)
 
-| Liquid | Strike (`Power` / `Corrosion`) | Puddle and strike effect | Dominance perk (≥ 80% of volume) | Floor cost for AI |
+| Liquid | Strike (`Power` / `Corrosion`) | Puddle and strike effect | Dominance perk (≥ 60% of current volume) | Floor cost for AI |
 | --- | --- | --- | --- | --- |
 | Water | 1 / 0 | Wet; puts out Burning and Corroding | Fireproof, blocks and removes Burning | mild |
 | Oil | 1 / 0 | Instability (−1 speed) + Flammable (fire ×2), 3 turns | Flammable forever | mild |

@@ -1,6 +1,6 @@
 # Доминантные статусы слайма
 
-Когда у слайма одна субстанция занимает **≥ 80%** объёма, `Creature.RefreshVolumeStatuses` делегирует в `VolumeDominance.Refresh`: клон доминанта + `ApplyDominance(owner, queue)`.
+Когда у слайма одна субстанция занимает **≥ 60%** текущего объёма (`Volume.DominantPercent`), `Creature.RefreshVolumeStatuses` делегирует в `VolumeDominance.Refresh`: клон доминанта + `ApplyDominance(owner, queue)`.
 
 ## Коллабораторы
 
