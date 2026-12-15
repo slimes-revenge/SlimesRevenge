@@ -43,6 +43,7 @@ Written in this order: each layer depends on the one above it.
 | 15 | tools.md | Game-design tools used here and why (spreadsheets, flow and economy modelling, level editors) | Not started |
 | 16 | [design-guard.md](design-guard.md) | Code that plays fights by the real rules and checks which builds work on which difficulty and why; agreed design rules as CI checks | Draft — first version waits for approval |
 | 17 | [player-expectations.md](player-expectations.md) | The eight components players love in any game, their order by genre, the ranking for this game, where the design work goes | Working — ranking waits for approval |
+| 18 | [implementation-status.md](implementation-status.md) | What of the design is in the game, section by section, and the issue for every missing piece | Working — updated when an issue lands |
 
 ## References
 

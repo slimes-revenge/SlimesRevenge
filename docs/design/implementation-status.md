@@ -1,0 +1,119 @@
+# Implementation status
+
+**Status:** Working (2026-12-15). What of the design is in the game. Only **Agreed** and **Working** items are tracked here; **Open** items are proposals and get no issue until they are decided. Every missing or partial item has one GitHub issue with a type label and one component label (`.claude/rules/player-expectations.md`). When an issue lands, its row moves to Done.
+
+## The game today
+
+- Two run kinds (`RunKind`): **Duel** — a 15×5 field, the slime against one chosen enemy with a 5-unit loadout from the menu — and **Campaign** — one 10×10 open grass field with the whole cast placed around the slime. There are no levels, walls, rooms, exit, difficulty or persistence between runs.
+- The turn engine, strike and puddle rules, statuses and their stacking, body order for hits, devouring corpses, enemy AI (Unity Behavior + A*) and the action log are in place.
+
+Status: **Done** — in the game; **Partial** — some of it is; **Missing** — none of it is.
+
+## turn-structure.md
+
+| Item | Status | Issue |
+| --- | --- | --- |
+| Strict turns: slime, then every enemy; statuses pulse at the start of the owner's turn | Done | — |
+| Enemies move N cells; fast enemies escaped by slowing (Instability) | Done | — |
+| 2 action points per round, every action costs 1 | Missing | #100 |
+| Affinity (heavy liquids) changes action points | Missing | #105 |
+| Enemy turn order shown on the board | Missing | #101 |
+| Walls block line of sight | Missing | #81 |
+| Fast enemy dash: move and bite in one turn | Missing | #95 |
+
+## actions.md
+
+| Item | Status | Issue |
+| --- | --- | --- |
+| Strike, pour, devour, wait | Done | — |
+| Gather from puddles | Partial — no flasks or tanks | #108 |
+| Swap two adjacent units | Missing | #102 |
+| Last-drop strike | Missing | #106 |
+| Spit (ranged) | Missing — comes with the mechanic ladder | #93 |
+
+## volume.md
+
+| Item | Status | Issue |
+| --- | --- | --- |
+| Body ordered edge → centre; hits take from the edge | Done | — |
+| Spending (strike, pour) takes from the edge | Missing — the code takes any chosen liquid from the centre | #103 |
+| Affinity at 60 % of the current volume | Partial — the code needs 80 % | #104 |
+| Start capacity by difficulty (10 / 7 / 6) | Partial — a constant 10 | #78 |
+| Capacity grows to about 25 over a run | Missing | #107 |
+| The body is the wallet | Missing — needs stops | #91 |
+
+## growth.md
+
+| Item | Status | Issue |
+| --- | --- | --- |
+| Corpses digest into body units; hits free room, drinking refills | Done | — |
+| Poured liquid stays until taken; the slime's own puddle has no effect | Done | — |
+| Softcore spawn pool with unlimited Water; Iron Man reserve fountain | Partial — 5 Water on the death cell | #116 |
+| Fountains: flasks and tanks | Missing | #108 |
+| River refills the body; a flask on levels 1–2 | Missing | #115 |
+
+## substances.md
+
+| Item | Status | Issue |
+| --- | --- | --- |
+| Today's liquids and effects; stacking in strength, separate copies; one puddle per cell | Done | — |
+| Flammable stacks additively | Missing — the code multiplies per copy | #109 |
+| Oil removed; Fat and Sulfur | Missing | #110 |
+| Reactions in the body (Water + Lava → Stone first) | Missing | #111 |
+| Creature elements in combat | Missing | #112 |
+| Physical and magical damage; Ectoplasm | Missing | #113 |
+| Mercury affinity is defensive | Missing — Mercury affinity gives Invisible | #114 |
+| The rest of the 17-liquid roster, rarity by biome | Missing — follows the roster and the generator | — |
+
+## enemies.md
+
+| Item | Status | Issue |
+| --- | --- | --- |
+| Enemies act alone; AI through Behavior graphs | Done | — |
+| Every enemy brings a mechanic | Partial — only the Bat (Vampirism); five live enemies are stubs | #94 |
+| Few heavy shooters; the Ballista trap | Missing | #89 |
+| Guardian on the last level of a place | Missing | #88 |
+| Hunters on Hard; the squad by difficulty | Missing | #90 |
+
+## progression.md and vision.md
+
+| Item | Status | Issue |
+| --- | --- | --- |
+| No survival meter | Done | — |
+| Difficulty Easy / Normal / Hard | Missing | #78 |
+| Softcore by default; Iron Man chosen at the start | Partial — revive code exists, the mode is always Hardcore | #79 |
+| Level-1 kit: Water only | Missing — the slime starts with five liquids | #92 |
+| One new mechanic per level; spit on level 2 | Missing | #93 |
+| Past-slime puddle | Missing | #86 |
+| Secret place (for example the smithy) | Missing | #87 |
+| Achievements | Missing | #96 |
+
+## levels.md, level-generator.md and route.md
+
+| Item | Status | Issue |
+| --- | --- | --- |
+| A level is a chain of rooms, doorways and corridors; size by level and difficulty | Missing | #80 |
+| Enemies per room by level and difficulty | Missing | #82 |
+| Spawner from level 3 | Missing | #83 |
+| Exit and the next level; 20 levels on 5 maps | Missing | #84 |
+| Chest rooms and mimics | Missing | #85 |
+| River Water at the exit; early flasks | Missing | #115 |
+| Stops between maps | Missing | #91 |
+
+## curios.md
+
+| Item | Status | Issue |
+| --- | --- | --- |
+| Single-unit curios: ale, Aphrodisiac | Missing | #97 |
+| Final pay-off by difficulty | Missing | #98 |
+| One option drawn per place; unseen options weigh twice | Missing | #99 |
+
+## Issues per component
+
+| Component | Issues |
+| --- | --- |
+| `p1:brain` | 11 |
+| `p1:challenge` | 11 |
+| `p1:progression` | 9 |
+| `p2:loot` | 5 |
+| `p2:superpowers` | 3 |
