@@ -37,7 +37,7 @@ Status: **Done** — in the game; **Partial** — some of it is; **Missing** —
 | --- | --- | --- |
 | Body ordered edge → centre; hits take from the edge | Done | — |
 | Spending (strike, pour) takes from the edge | Missing — the code takes any chosen liquid from the centre | #103 |
-| Affinity at 60 % of the current volume | Partial — the code needs 80 % | #104 |
+| Affinity at 60 % of the current volume | Done | — |
 | Start capacity by difficulty (10 / 7 / 6) | Partial — a constant 10 | #78 |
 | Capacity grows to about 25 over a run | Missing | #107 |
 | The body is the wallet | Missing — needs stops | #91 |

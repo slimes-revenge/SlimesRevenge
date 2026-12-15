@@ -43,18 +43,41 @@ namespace SlimesRevenge.Tests
         }
 
         [Test]
-        public void SevenOfNine_IsNotDominant()
+        public void FiveOfTen_IsNotDominant()
         {
             var volume = new Volume();
-            for (var i = 0; i < 7; i++)
+            for (var i = 0; i < 5; i++)
             {
                 volume.Add(new Lava());
             }
 
-            volume.Add(new Water());
+            for (var i = 0; i < 4; i++)
+            {
+                volume.Add(new Water());
+            }
+
             volume.Add(new Oil());
-            Assert.AreEqual(Volume.DominantPercent, 80);
+            Assert.AreEqual(Volume.DominantPercent, 60);
             Assert.IsFalse(volume.TryDominant(out _));
+        }
+
+        [Test]
+        public void SixOfTen_IsDominant()
+        {
+            var volume = new Volume();
+            for (var i = 0; i < 6; i++)
+            {
+                volume.Add(new Lava());
+            }
+
+            for (var i = 0; i < 3; i++)
+            {
+                volume.Add(new Water());
+            }
+
+            volume.Add(new Oil());
+            Assert.IsTrue(volume.TryDominant(out var dominant));
+            Assert.IsInstanceOf<Lava>(dominant);
         }
 
         [Test]
@@ -102,13 +125,16 @@ namespace SlimesRevenge.Tests
         {
             var slime = SpawnSlime();
             slime.Volume.Clear();
-            for (var i = 0; i < 7; i++)
+            for (var i = 0; i < 5; i++)
             {
                 slime.Volume.Add(new Water());
             }
 
-            slime.Volume.Add(new Oil());
-            slime.Volume.Add(new Oil()); // tip
+            for (var i = 0; i < 4; i++)
+            {
+                slime.Volume.Add(new Oil()); // last one is the tip
+            }
+
             slime.RefreshVolumeStatuses();
             Assert.IsFalse(slime.Volume.TryDominant(out _));
             Assert.IsNull(slime.FindStatus<Fireproof>());
@@ -116,10 +142,10 @@ namespace SlimesRevenge.Tests
             slime.AddStatus(new Burning());
             Assert.AreEqual(1, slime.CountStatus<Burning>());
 
-            // Pop tip oil → 7 water / 8 = water dominant → Fireproof + Extinguish.
+            // Pop tip oil → 5 water / 8 ≈ 62% = water dominant → Fireproof + Extinguish.
             slime.Damage(1);
             Assert.AreEqual(8, slime.Volume.UnitCount);
-            Assert.AreEqual(7, slime.Volume.CountOf<Water>());
+            Assert.AreEqual(5, slime.Volume.CountOf<Water>());
             Assert.IsNotNull(slime.FindStatus<Fireproof>());
             Assert.AreEqual(0, slime.CountStatus<Burning>());
 
@@ -158,16 +184,19 @@ namespace SlimesRevenge.Tests
         {
             var slime = SpawnSlime();
             slime.Volume.Clear();
-            for (var i = 0; i < 8; i++)
+            for (var i = 0; i < 6; i++)
             {
                 slime.Volume.Add(new Oil());
             }
 
-            slime.Volume.Add(new Water());
-            slime.Volume.Add(new Water());
+            for (var i = 0; i < 4; i++)
+            {
+                slime.Volume.Add(new Water());
+            }
+
             slime.RefreshVolumeStatuses();
 
-            Assert.AreEqual(Volume.DominantPercent, 80);
+            Assert.AreEqual(Volume.DominantPercent, 60);
             Assert.IsTrue(slime.Volume.TryDominant(out var dominant));
             Assert.IsInstanceOf<Oil>(dominant);
             Assert.IsTrue(slime.FindStatus<Flammable>().Permanent);
@@ -181,8 +210,8 @@ namespace SlimesRevenge.Tests
             var rat = Spawn<Rat>(Vector2Int.right);
             Assert.IsTrue(Combat.Attack(slime, rat, new Oil()));
 
-            Assert.AreEqual(7, slime.Volume.CountOf<Oil>());
-            Assert.AreEqual(2, slime.Volume.CountOf<Water>());
+            Assert.AreEqual(5, slime.Volume.CountOf<Oil>());
+            Assert.AreEqual(4, slime.Volume.CountOf<Water>());
             Assert.AreEqual(9, slime.Volume.UnitCount);
             Assert.IsFalse(slime.Volume.TryDominant(out _));
             Assert.IsNull(slime.FindStatus<Retaliation>());

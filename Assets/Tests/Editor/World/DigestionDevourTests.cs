@@ -84,24 +84,24 @@ namespace SlimesRevenge.Tests
             Assert.AreEqual(2, floor.GetCorpses(cell).Count);
             Assert.AreEqual(CreatureKind.Rat, floor.GetCorpses(cell)[0].Kind);
             Assert.AreEqual(CreatureKind.Cat, floor.GetCorpses(cell)[1].Kind);
-            Assert.AreEqual(2, slime.Volume.UnitCount);
+            Assert.AreEqual(3, slime.Volume.UnitCount);
 
             Assert.IsTrue(turns.TryDevourCorpse(0));
-            Assert.AreEqual(3, slime.Volume.UnitCount);
-            Assert.IsInstanceOf<Blood>(slime.Volume.Units[2].Substance);
+            Assert.AreEqual(4, slime.Volume.UnitCount);
+            Assert.IsInstanceOf<Blood>(slime.Volume.Units[3].Substance);
             Assert.IsFalse(slime.IsDigesting);
             Assert.AreEqual(1, floor.GetCorpses(cell).Count);
             Assert.AreEqual(CreatureKind.Cat, floor.GetCorpses(cell)[0].Kind);
 
             Assert.IsTrue(turns.TryDevourCorpse(0));
-            Assert.AreEqual(3, slime.Volume.UnitCount);
+            Assert.AreEqual(4, slime.Volume.UnitCount);
             Assert.IsTrue(slime.IsDigesting);
             Assert.AreEqual(0, floor.GetCorpses(cell).Count);
 
             Assert.IsTrue(turns.TryWait());
-            Assert.AreEqual(5, slime.Volume.UnitCount);
+            Assert.AreEqual(6, slime.Volume.UnitCount);
             Assert.IsFalse(slime.IsDigesting);
-            Assert.AreEqual(2, slime.Volume.CountOf<Water>());
+            Assert.AreEqual(3, slime.Volume.CountOf<Water>());
             Assert.AreEqual(3, slime.Volume.CountOf<Blood>());
         }
 
@@ -112,22 +112,22 @@ namespace SlimesRevenge.Tests
             var (slime, turns, floor) = SetupEmptySlimeOnCorpses(cell);
 
             Assert.IsTrue(turns.TryDevourCorpse(1));
-            Assert.AreEqual(2, slime.Volume.UnitCount);
+            Assert.AreEqual(3, slime.Volume.UnitCount);
             Assert.IsTrue(slime.IsDigesting);
             Assert.AreEqual(1, floor.GetCorpses(cell).Count);
             Assert.AreEqual(CreatureKind.Rat, floor.GetCorpses(cell)[0].Kind);
 
             Assert.IsTrue(turns.TryWait());
-            Assert.AreEqual(4, slime.Volume.UnitCount);
+            Assert.AreEqual(5, slime.Volume.UnitCount);
             Assert.IsFalse(slime.IsDigesting);
             Assert.AreEqual(1, floor.GetCorpses(cell).Count);
             Assert.AreEqual(CreatureKind.Rat, floor.GetCorpses(cell)[0].Kind);
 
             Assert.IsTrue(turns.TryDevourCorpse(0));
-            Assert.AreEqual(5, slime.Volume.UnitCount);
+            Assert.AreEqual(6, slime.Volume.UnitCount);
             Assert.IsFalse(slime.IsDigesting);
             Assert.AreEqual(0, floor.GetCorpses(cell).Count);
-            Assert.AreEqual(2, slime.Volume.CountOf<Water>());
+            Assert.AreEqual(3, slime.Volume.CountOf<Water>());
             Assert.AreEqual(3, slime.Volume.CountOf<Blood>());
         }
 
@@ -476,6 +476,9 @@ namespace SlimesRevenge.Tests
             var slime = SpawnObject("Slime").AddComponent<Slime>();
             slime.PlaceOn(cell);
             slime.Volume.Clear();
+            // Three Water: after both corpses (3 Blood of 6) no liquid reaches affinity,
+            // so Regeneration never adds Blood on top of what the corpses gave.
+            slime.Volume.Add(new Water());
             slime.Volume.Add(new Water());
             slime.Volume.Add(new Water());
             slime.SetMaxHitPoints(0);
