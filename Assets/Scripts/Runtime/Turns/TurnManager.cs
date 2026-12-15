@@ -48,6 +48,20 @@ namespace SlimesRevenge
         /// </summary>
         public void Bind(World world, Creature controlled, params Creature[] occupants)
         {
+            Bind(world, controlled, openingTurn: true, occupants);
+        }
+
+        /// <summary>
+        /// <paramref name="openingTurn"/> false re-binds mid-run (the next level): the round that
+        /// reached the exit already began the slime's turn, so statuses must not pulse again.
+        /// </summary>
+        public void Bind(
+            World world,
+            Creature controlled,
+            bool openingTurn,
+            params Creature[] occupants
+        )
+        {
             player = controlled;
             IsGameOver = false;
             others.Clear();
@@ -80,7 +94,7 @@ namespace SlimesRevenge
             Session.SetControlled(controlled?.Cell);
             RefreshFloorViews();
             // Opening turn only if a controlled creature is already alive.
-            if (controlled != null && controlled.IsAlive)
+            if (openingTurn && controlled != null && controlled.IsAlive)
             {
                 BeginPlayerTurn();
             }

@@ -222,7 +222,7 @@ namespace SlimesRevenge
             {
                 turnManager.TrySoftcoreContinue = () =>
                     SoftcoreRevive.TryContinue(turnManager, slime, Map);
-                turnManager.Bind(Map, slime, levelCreatures.ToArray());
+                turnManager.Bind(Map, slime, openingTurn: level == 1, levelCreatures.ToArray());
                 turnManager.ExitCell = layout.Exit;
                 turnManager.ExitReached -= OnExitReached;
                 turnManager.ExitReached += OnExitReached;
@@ -237,9 +237,9 @@ namespace SlimesRevenge
                 return;
             }
 
+            ActionLog.AnnounceLevel(campaignLevel + 1);
             LoadCampaignLevel(campaignLevel + 1);
             FrameCamera();
-            ActionLog.AnnounceLevel(campaignLevel);
         }
 
         private void PlaceExitMarker(Vector2Int exit)

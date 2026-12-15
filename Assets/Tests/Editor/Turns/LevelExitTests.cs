@@ -53,6 +53,35 @@ namespace SlimesRevenge.Tests
         }
 
         [Test]
+        public void MovingToTheNextLevel_PulsesTheSlimesStatusesOnce()
+        {
+            var wet = new Wet(5);
+            Assert.IsTrue(slime.AddStatus(wet));
+            turns.ExitCell = new Vector2Int(2, 2);
+            turns.ExitReached += () => turns.Bind(World.CreateGrass(5), slime, openingTurn: false);
+            var before = wet.Remaining;
+
+            Assert.IsTrue(turns.TryStep(Vector2Int.right));
+
+            Assert.AreEqual(1, reached);
+            Assert.AreEqual(before - 1, wet.Remaining, "One round, one pulse.");
+        }
+
+        [TearDown]
+        public void TearDownEventSystem()
+        {
+            // GameOverScreen creates a root EventSystem the fixture does not track.
+            foreach (
+                var system in Object.FindObjectsByType<UnityEngine.EventSystems.EventSystem>(
+                    FindObjectsSortMode.None
+                )
+            )
+            {
+                Object.DestroyImmediate(system.gameObject);
+            }
+        }
+
+        [Test]
         public void CompletingTheRun_StopsInput()
         {
             turns.CompleteRun();
