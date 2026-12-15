@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using UnityEditor;
-using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -10,10 +9,15 @@ using UnityEngine.SceneManagement;
 
 namespace SlimesRevenge.Editor
 {
+    /// <summary>
+    /// Batchmode builds (<c>scripts/build.sh</c>). Player settings live in
+    /// <c>ProjectSettings/ProjectSettings.asset</c>; a build never rewrites them.
+    /// </summary>
     public static class MobileBuilder
     {
         private const string AndroidOutput = "Build/Android/SlimesRevenge.apk";
         private const string IosOutput = "Build/iOS";
+        private const string IosSimulatorOutput = "Build/iOS-Simulator";
         private const string OsxOutput = "Build/macOS/SlimesRevenge.app";
 
         public static void BuildAndroid()
@@ -21,10 +25,25 @@ namespace SlimesRevenge.Editor
             Build(BuildTarget.Android, AndroidOutput);
         }
 
+        /// <summary>Xcode project for a device (TestFlight, App Store): the project's iOS SDK setting.</summary>
         public static void BuildIOS()
         {
-            PlayerSettings.iOS.sdkVersion = iOSSdkVersion.SimulatorSDK;
             Build(BuildTarget.iOS, IosOutput);
+        }
+
+        /// <summary>Xcode project for the iOS Simulator; the SDK setting is restored afterwards.</summary>
+        public static void BuildIOSSimulator()
+        {
+            var sdk = PlayerSettings.iOS.sdkVersion;
+            PlayerSettings.iOS.sdkVersion = iOSSdkVersion.SimulatorSDK;
+            try
+            {
+                Build(BuildTarget.iOS, IosSimulatorOutput);
+            }
+            finally
+            {
+                PlayerSettings.iOS.sdkVersion = sdk;
+            }
         }
 
         /// <summary>Splash → Main menu (full cold start).</summary>
@@ -102,37 +121,11 @@ namespace SlimesRevenge.Editor
 
         public static void BuildOSX()
         {
-            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
             Build(BuildTarget.StandaloneOSX, OsxOutput);
-        }
-
-        public static void ConfigurePlayer()
-        {
-            PlayerSettings.companyName = "TrejGun";
-            PlayerSettings.productName = "Slime's Revenge";
-            PlayerSettings.bundleVersion = "0.1.0";
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.trejgun.slimesrevenge");
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.trejgun.slimesrevenge");
-            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
-            PlayerSettings.allowedAutorotateToPortrait = false;
-            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
-            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
-            PlayerSettings.allowedAutorotateToLandscapeRight = true;
-            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.Android.bundleVersionCode = 1;
-            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
-            PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
-            PlayerSettings.iOS.targetOSVersionString = "15.0";
-            PlayerSettings.iOS.appleEnableAutomaticSigning = true;
-            PlayerSettings.SplashScreen.show = true;
-            AssetDatabase.SaveAssets();
         }
 
         private static void Build(BuildTarget target, string outputPath)
         {
-            ConfigurePlayer();
-
             var scenes = EditorBuildSettings
                 .scenes.Where(scene => scene.enabled)
                 .Select(scene => scene.path)

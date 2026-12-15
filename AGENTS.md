@@ -204,7 +204,8 @@ Useful focused suites while touching AI / pathfinding:
 
 ```bash
 ./scripts/build.sh Android   # -> Build/Android/SlimesRevenge.apk
-./scripts/build.sh iOS       # -> Build/iOS (Xcode project)
+./scripts/build.sh iOS       # -> Build/iOS (Xcode project for a device)
+./scripts/build.sh iOSSimulator  # -> Build/iOS-Simulator
 ```
 
 See [README.md](README.md) for CI secrets and GameCI workflows.
