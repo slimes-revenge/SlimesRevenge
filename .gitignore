@@ -59,9 +59,3 @@ ProjectSettings/Packages/com.unity.ai.assistant/
 
 # Code Coverage window settings (CLI and CI pass their own options)
 ProjectSettings/Packages/com.unity.testtools.codecoverage/
-
-# Agent session files (public repo: never committed)
-/docs/now.md
-/docs/plan.md
-/docs/questions.md
-/docs/missing.md

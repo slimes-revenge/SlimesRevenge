@@ -10,11 +10,12 @@ Context ends; project knowledge must not. Anything whose loss would force someon
 | How to build, play and test, for a person | `README.md` |
 | Lasting knowledge about the game and the code | `docs/<topic>.md`, `docs/architecture/<topic>.md`, index in `docs/README.md` |
 | Decisions a reader could take for a mistake | `docs/adr/NNNN-<title>.md` |
-| Where the work stands, findings outside the task's scope, follow-ups, questions for the user, input only an outside party can supply | the four session files `docs/now.md`, `docs/plan.md`, `docs/questions.md`, `docs/missing.md` — git-ignored (the repository is public), local to this checkout |
+| Findings outside the task's scope, follow-ups, accepted debt, questions for the user, input only an outside party can supply | GitHub Issues of this repository (see "The tracker") |
+| Where a piece of work stands | its issue and its pull request |
 | Rules for agents | `.claude/rules/` |
 | Repeatable procedures for agents | `.claude/skills/<name>/SKILL.md` |
 
-Do not create other task-, plan- or status-files in `docs/`.
+Do not create task-, plan- or status-files anywhere in the repository or the checkout: the tracker is the only place for them.
 
 Write new notes in English, short sentences. Existing notes in Russian stay as they are; continue a note in its own language.
 
@@ -79,24 +80,27 @@ Before changing code that an ADR covers, read the ADR. If the change contradicts
 - A note says what the feature is for, its entry points, state and transitions, invariants and limits (by constant or field name), and the edge cases a change must respect.
 - A change with no effect on any feature (formatting, CI, agent rules) says so in the report instead.
 
+## The tracker (GitHub Issues)
+
+All open work lives in this repository's GitHub Issues (`gh issue create` / `gh issue list`). There is no local plan file: do not create one. The repository is public, so an issue never holds a secret, a key, a license or personal data.
+
+Write the issue in the same turn you notice the finding, before you answer. Mentioning it in the reply is not a record. A mistake of your own (a missed finding, a wrong claim, a broken build you let through) is recorded the same way.
+
+While working on a task you notice things that are not part of it: a bug, a test that never runs, a wrong doc, a rule the code breaks, a missing file. They are out of scope, so you do not fix them now, and they are not ignored either: each becomes an issue.
+
+- One issue per finding: where (`file:line`), what is wrong and what it causes, the proposed fix if you have one, and what it waits for (link the blocking issue by `#number`).
+- Labels: `bug` (wrong behaviour), `enhancement` (cleanup, refactor, new work), `documentation` (a missing or wrong note).
+- **Accepted debt** (kept on purpose) stays an open issue whose body starts with `**Accepted debt**`, the reason, and when to revisit.
+- **Input only an outside party can supply** (a license, a store account, a key, a third party's answer) is an issue labelled `help wanted`: who supplies it, the exact step, what waits on it.
+- Data loss (saves, serialized fields, scene references) is said in the title and named in the report every time until it is taken into work.
+- A pull request that resolves an issue says `Closes #N`. An issue is closed when its fix is merged into `dev`, or with a comment saying why it is no longer needed.
+- Before starting work, check the open issues for the area (`gh issue list --search <term>`) so a finding is not filed twice.
+
 ## Questions to the user
 
-1. **Write first, then ask.** Before asking the user anything, write it in the same turn as its own item in `docs/questions.md`: date, the question in one sentence, the options, what waits on it. The work it concerns gets its own item in `docs/plan.md`.
-2. **Every unanswered question**, whatever its weight, stays there and is asked again in the next report until it is answered. Then remove it and write the answer where it belongs (a note, an ADR, the item it unblocks).
-
-## The session files
-
-`docs/now.md` (where the work stands, rewritten after every finished step), `docs/plan.md` (the work that is left), `docs/questions.md` (every question waiting for the user), `docs/missing.md` (what only an outside party can supply: a license, a store account, a key). Each opens with a `**Checked:** YYYY-MM-DD` line, updated even when nothing is new. They are git-ignored and never committed (the repository is public); committed files do not link to them. Knowledge that must outlive them goes into a note or an ADR.
-
-Write the item in the same turn you notice it, before you answer. Mentioning it in the reply is not a record. A mistake of your own (a missed finding, a wrong claim, a broken build you let through) is recorded the same way.
-
-While working on a task you notice things that are not part of it: a bug, a test that never runs, a wrong doc, a rule the code breaks, a missing file. They are out of scope, so you do not fix them now, and they are not ignored either.
-
-- `docs/plan.md` sections: **Open** (to do) and **Accepted** (debt kept on purpose, with the reason and when to revisit).
-- One item per finding: where (`file:line`), what is wrong and what it causes, the proposed fix if you have one, and what it waits for.
-- Data loss (saves, serialized fields, scene references) is marked as such and named in the report every time until it is taken into work.
-- Remove an item when it is done or becomes a GitHub issue or PR (link it). The session files are not a status log or a history: what was merged is in git.
+1. **File first, then ask.** Before asking the user anything, open an issue labelled `question` in the same turn: the date, the question in one sentence, the options, what waits on it (linked issues). The work it concerns gets its own issue.
+2. **Every unanswered question**, whatever its weight, stays an open `question` issue and is asked again in the next report until it is answered. Then write the answer where it belongs (a note, an ADR, the issue it unblocks) and close the question with a comment that states the answer.
 
 ## Before finishing a task
 
-Check whether the task changed something a note, an ADR, `AGENTS.md`, `README.md` or a rule states. Update them in the same change, and add follow-ups to `docs/plan.md` instead of fixing unrelated things.
+Check whether the task changed something a note, an ADR, `AGENTS.md`, `README.md` or a rule states. Update them in the same change, and file follow-ups as issues instead of fixing unrelated things.
