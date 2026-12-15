@@ -221,7 +221,7 @@ namespace SlimesRevenge
                 return false;
             }
 
-            if (!Session.World.Floor.TryCollectPuddle(player.Cell, out var substance))
+            if (!Session.World.Floor.TryGather(player.Cell, out var substance))
             {
                 return false;
             }
@@ -508,6 +508,13 @@ namespace SlimesRevenge
                     if (puddle != null)
                     {
                         puddleViews.Add(CreateMarker(cell, puddle.Substance.Color, 0.35f, -0.2f));
+                    }
+
+                    // A fountain: a bigger square in the colour of its next drink.
+                    var fountain = floor.GetFountain(cell);
+                    if (fountain?.Next != null)
+                    {
+                        puddleViews.Add(CreateMarker(cell, fountain.Next.Color, 0.6f, -0.15f));
                     }
                 }
             }
