@@ -26,7 +26,7 @@ Status: **Done** — in the game; **Partial** — some of it is; **Missing** —
 | Item | Status | Issue |
 | --- | --- | --- |
 | Strike, pour, devour, wait | Done | — |
-| Gather from puddles | Partial — no flasks or tanks | #108 |
+| Gather from puddles, flasks and tanks | Done | — |
 | Swap two adjacent units | Missing | #102 |
 | Last-drop strike | Missing | #106 |
 | Spit (ranged) | Missing — comes with the mechanic ladder | #93 |
@@ -49,7 +49,7 @@ Status: **Done** — in the game; **Partial** — some of it is; **Missing** —
 | Corpses digest into body units; hits free room, drinking refills | Done | — |
 | Poured liquid stays until taken; the slime's own puddle has no effect | Done | — |
 | Softcore spawn pool with unlimited Water; Iron Man reserve fountain | Partial — 5 Water on the death cell | #116 |
-| Fountains: flasks and tanks | Missing | #108 |
+| Fountains: flasks and tanks | Done — placed by the river and flasks (#115) | — |
 | River refills the body; a flask on levels 1–2 | Missing | #115 |
 
 ## substances.md
