@@ -17,6 +17,8 @@ namespace SlimesRevenge
         public const string DifficultyNormal = "difficulty.normal";
         public const string DifficultyHard = "difficulty.hard";
         public const string LogLevel = "log.level";
+        public const string LogChestMimic = "log.chest_mimic";
+        public const string LogChestLoot = "log.chest_loot";
         public const string GameRunComplete = "game.run_complete";
         public const string MenuMode = "menu.mode";
         public const string SubstanceWater = "substance.water";
@@ -182,6 +184,8 @@ namespace SlimesRevenge
             DifficultyNormal,
             DifficultyHard,
             LogLevel,
+            LogChestMimic,
+            LogChestLoot,
             GameRunComplete,
             MenuMode,
             SubstanceWater,

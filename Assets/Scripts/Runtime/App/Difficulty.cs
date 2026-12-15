@@ -26,6 +26,15 @@ namespace SlimesRevenge
                 _ => 3,
             };
 
+        /// <summary>Chance that a chest is a mimic, percent: 25 / 50 / 75 (Agreed).</summary>
+        public static int MimicChance(Difficulty difficulty) =>
+            difficulty switch
+            {
+                Difficulty.Easy => 25,
+                Difficulty.Hard => 75,
+                _ => 50,
+            };
+
         /// <summary>Applies the difficulty to an enemy placed on a campaign level.</summary>
         public static void ApplyTo(Creature enemy, Difficulty difficulty)
         {
