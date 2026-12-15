@@ -22,6 +22,11 @@ How a campaign level is built in code. The design spec is [design/level-generato
 - Enemies are drawn after the rooms, so a seed's layout does not depend on them.
 - The entrance room is at least as wide as 2 × vision + 1 and a corridor separates it from the next room, so no enemy starts within sight of the slime.
 
+## Spawner
+
+- From level `Spawner.FirstLevel` (3) a level has one spawner: `LevelLayout.SpawnerCell`, the centre of the middle room (never the entrance or exit room, and never an enemy's start cell). It is marked with a purple tile.
+- `Spawner.OnSlimeRound` counts the slime's rounds (`TurnManager.PlayerTurnBegan`). Every `Spawner.RoundsPerRelease` (15) rounds it releases one enemy on its cell, a random kind from the cast with the run's difficulty, as long as fewer than `Spawner.MaxAlive` (2) of its own enemies live and nothing stands on the cell; a missed release waits for the next one. `TurnManager.AddOccupant` puts the new enemy on the board.
+
 ## Exit and the next level
 
 - The exit is the centre of the last room (`LevelLayout.Exit`), marked with a blue tile and never given an enemy.

@@ -94,7 +94,7 @@ Status: **Done** — in the game; **Partial** — some of it is; **Missing** —
 | --- | --- | --- |
 | A level is a chain of rooms, doorways and corridors; size by level and difficulty | Done | — |
 | Enemies per room by level and difficulty | Done | — |
-| Spawner from level 3 | Missing | #83 |
+| Spawner from level 3 | Done — the Rat King and the Hive come with their enemies | — |
 | Exit and the next level; 20 levels | Done — the 5 maps and their themes come with stops and themes | — |
 | Chest rooms and mimics | Missing | #85 |
 | River Water at the exit; early flasks | Missing | #115 |

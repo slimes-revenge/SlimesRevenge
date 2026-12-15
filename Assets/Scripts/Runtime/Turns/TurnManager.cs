@@ -22,6 +22,16 @@ namespace SlimesRevenge
         /// <summary>Raised after an action that leaves the living slime on <see cref="ExitCell"/>.</summary>
         public event Action ExitReached;
 
+        /// <summary>Raised at the start of each of the living slime's turns (one per round).</summary>
+        public event Action PlayerTurnBegan;
+
+        /// <summary>Adds a creature that appears mid-level (a spawner's enemy) to the board.</summary>
+        public void AddOccupant(Creature creature)
+        {
+            others.Add(creature);
+            Session?.Occupy(creature.Cell);
+        }
+
         /// <summary>
         /// Softcore connector: return true if defeat was handled (e.g. revive).
         /// Ignored in Hardcore.
@@ -364,8 +374,10 @@ namespace SlimesRevenge
                 if (!player.IsAlive)
                 {
                     HandlePlayerDefeated();
+                    return;
                 }
 
+                PlayerTurnBegan?.Invoke();
                 return;
             }
 
