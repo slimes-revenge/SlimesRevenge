@@ -5,10 +5,13 @@ using UnityEngine.Localization.Tables;
 
 namespace SlimesRevenge
 {
+    /// <summary>
+    /// Game strings from Unity Localization string tables (Resources/&lt;code&gt;). The game ships in
+    /// English only and shows no language switch; another language is one more table.
+    /// </summary>
     public static class I18n
     {
         public const string English = "en";
-        public const string Russian = "ru";
 
         private static StringTable table;
 
@@ -17,7 +20,7 @@ namespace SlimesRevenge
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Boot()
         {
-            Use(DefaultCode());
+            Use(English);
         }
 
         public static void Use(string code)
@@ -42,7 +45,7 @@ namespace SlimesRevenge
         {
             if (table == null)
             {
-                Use(DefaultCode());
+                Use(English);
             }
 
             var entry = table.GetEntry(key);
@@ -88,11 +91,6 @@ namespace SlimesRevenge
         public static string Creature(CreatureKind kind)
         {
             return GetOr(TextKey.ForCreature(kind), kind.ToString());
-        }
-
-        private static string DefaultCode()
-        {
-            return Application.systemLanguage == SystemLanguage.Russian ? Russian : English;
         }
     }
 }
