@@ -43,11 +43,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7
-    m_Localized: Poison
+    m_Localized: Poisoning
     m_Metadata:
       m_Items: []
   - m_Id: 8
-    m_Localized: Acid
+    m_Localized: Corrosion
     m_Metadata:
       m_Items: []
   - m_Id: 9
@@ -231,7 +231,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 57
-    m_Localized: "{0} turns"
+    m_Localized: "Turns left: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 58
@@ -371,7 +371,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 92
-    m_Localized: "{0} · {1} vol · {2}/{3} turns"
+    m_Localized: "{0} · Volume {1} · Decay {2}/{3}"
     m_Metadata:
       m_Items: []
   - m_Id: 93

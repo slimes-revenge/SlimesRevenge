@@ -197,7 +197,7 @@ namespace SlimesRevenge
             var maxTurns = Mathf.Max(1, corpse.MaxHitPoints);
             return CardUi.SafeFormat(
                 TextKey.MenuCorpseChoice,
-                "{0} · {1} vol · {2}/{3} turns",
+                "{0} · Volume {1} · Decay {2}/{3}",
                 CardUi.CreatureName(corpse.Kind),
                 units,
                 corpse.DecayTurnsLeft,

@@ -15,6 +15,7 @@ Knowledge notes about the game and the code.
 - [strike-vs-puddle.md](strike-vs-puddle.md) — what a strike applies versus a floor puddle.
 - [slime-appearance.md](slime-appearance.md) — the slime's look from its volume, sheets and walk frames.
 - [puddles.md](puddles.md) — floor puddles.
+- [localization.md](localization.md) — strings through `I18n` / Unity Localization; English only for now, how to add a language.
 - [armor.md](armor.md) — armor, corrosion, damage reduction.
 - [cell-menu.md](cell-menu.md) — the cell action menu.
 - [softcore-revive.md](softcore-revive.md) — defeat in Hardcore vs Softcore, what a revive restores.

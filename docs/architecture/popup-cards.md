@@ -90,7 +90,7 @@ IconCatalog.RegisterStatus(typeof(Frozen), "Icons/status_frozen");
 | `CellMenu.ShowInfoPanel` | `CreatureCard` / `SubstanceCard` |
 | `ActionLogLinkRouter` | `StatusCard` / `SubstanceCard` |
 | Иконки на карточках | вложенные карточки |
-| `ExitHud` (кнопка «Меню») | `ExitConfirmCard.Open`: закрывает стек, `Dim = true`, вопрос «Выйти в меню? Этот забег закончится.» — «Выйти» / «Играть дальше». Выход из забега одним тапом невозможен. |
+| `ExitHud` (кнопка «Меню») | `ExitConfirmCard.Open`: закрывает стек, `Dim = true`, вопрос «Exit to the menu? This run will end.» — «Exit» / «Keep playing». Выход из забега одним тапом невозможен. |
 
 `PlayerInput` блокируется при `PopupHost.BlocksInput`.
 
@@ -102,7 +102,7 @@ IconCatalog.RegisterStatus(typeof(Frozen), "Icons/status_frozen");
    - дляdrill-down: `host.Push(new SubstanceCard(...))` / другая карточка;
    - не трогать dim/footer.
 3. Точки входа: Info / лог / другая карточка вызывают `PopupHost.Ensure().Push(new FooCard(...))`.
-4. i18n: ключи `card.*` / свои в `TextKey` + Shared/en/ru.
+4. i18n: ключи `card.*` / свои в `TextKey` + Shared/en ([localization.md](../localization.md)).
 5. Тест: после Push `PopupHost.Instance.PeekType == typeof(FooCard)`; TearDown `Close`.
 
 Пример скелета:
