@@ -850,7 +850,7 @@ PlayerSettings:
   useDeterministicCompilation: 1
   additionalIl2CppArgs: --generic-virtual-method-iterations=5
   scriptingRuntimeVersion: 1
-  gcIncremental: 0
+  gcIncremental: 1
   gcWBarrierValidation: 0
   apiCompatibilityLevelPerPlatform:
     Standalone: 3
