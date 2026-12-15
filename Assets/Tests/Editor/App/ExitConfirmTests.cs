@@ -60,6 +60,7 @@ namespace SlimesRevenge.Tests
 
             Assert.AreEqual(1, exits);
             Assert.IsFalse(PopupHost.Instance.IsOpen);
+            Assert.IsFalse(PopupHost.Instance.BlocksInput);
         }
 
         [Test]
