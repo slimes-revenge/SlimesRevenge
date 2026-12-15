@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools.Constraints;
 
 namespace SlimesRevenge.Tests
 {
@@ -36,6 +37,19 @@ namespace SlimesRevenge.Tests
             var volume = new Volume();
             Slime.FillStarting(volume);
             Assert.AreEqual(SlimeLook.Water, SlimeAppearance.FromVolume(volume));
+        }
+
+        [Test]
+        public void FromVolume_RunEveryFrame_AllocatesNothing()
+        {
+            var volume = new Volume();
+            Slime.FillStarting(volume);
+            SlimeAppearance.FromVolume(volume);
+
+            Assert.That(
+                new TestDelegate(() => SlimeAppearance.FromVolume(volume)),
+                NUnit.Framework.Is.Not.AllocatingGCMemory()
+            );
         }
 
         [Test]
