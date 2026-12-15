@@ -20,7 +20,7 @@ Assets/
   Tests/Editor/           # EditMode tests, mirrored by feature
   AstarPathfindingProject/# Aron Granberg A* Pathfinding Project (Free)
   Scenes/                 # Splash (bootstrap) → Main (menu) → Game
-  Localization/Resources/ # en / ru string tables
+  Localization/Resources/ # Unity Localization string tables (English only)
   Resources/              # Runtime-loaded sprites (animals, status icons)
 docs/                     # Feature / architecture notes, index in docs/README.md
 scripts/                  # play.sh, stop.sh, build.sh, format.sh
@@ -204,7 +204,8 @@ Useful focused suites while touching AI / pathfinding:
 
 ```bash
 ./scripts/build.sh Android   # -> Build/Android/SlimesRevenge.apk
-./scripts/build.sh iOS       # -> Build/iOS (Xcode project)
+./scripts/build.sh iOS       # -> Build/iOS (Xcode project for a device)
+./scripts/build.sh iOSSimulator  # -> Build/iOS-Simulator
 ```
 
 See [README.md](README.md) for CI secrets and GameCI workflows.
