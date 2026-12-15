@@ -4,7 +4,7 @@
 
 ## The game today
 
-- Two run kinds (`RunKind`): **Duel** — a 15×5 field, the slime against one chosen enemy with a 5-unit loadout from the menu — and **Campaign** — one 10×10 open grass field with the whole cast placed around the slime. There are no levels, walls, rooms, exit, difficulty or persistence between runs.
+- Two run kinds (`RunKind`): **Duel** — a 15×5 field, the slime against one chosen enemy with a 5-unit loadout from the menu — and **Campaign** — 20 generated levels at a chosen difficulty: each level is a chain of rooms and corridors with enemies per room and an exit to the next level ([level-generator.md](../level-generator.md)). There is no persistence between runs, no stops and no map themes yet.
 - The turn engine, strike and puddle rules, statuses and their stacking, body order for hits, devouring corpses, enemy AI (Unity Behavior + A*) and the action log are in place.
 
 Status: **Done** — in the game; **Partial** — some of it is; **Missing** — none of it is.
@@ -80,7 +80,7 @@ Status: **Done** — in the game; **Partial** — some of it is; **Missing** —
 | Item | Status | Issue |
 | --- | --- | --- |
 | No survival meter | Done | — |
-| Difficulty Easy / Normal / Hard | Missing | #78 |
+| Difficulty Easy / Normal / Hard | Partial — chosen at the start; sets enemy vision and room size; other levers open | #78 |
 | Softcore by default; Iron Man chosen at the start | Partial — revive code exists, the mode is always Hardcore | #79 |
 | Level-1 kit: Water only | Missing — the slime starts with five liquids | #92 |
 | One new mechanic per level; spit on level 2 | Missing | #93 |
@@ -92,10 +92,10 @@ Status: **Done** — in the game; **Partial** — some of it is; **Missing** —
 
 | Item | Status | Issue |
 | --- | --- | --- |
-| A level is a chain of rooms, doorways and corridors; size by level and difficulty | Missing | #80 |
-| Enemies per room by level and difficulty | Missing | #82 |
+| A level is a chain of rooms, doorways and corridors; size by level and difficulty | Done | — |
+| Enemies per room by level and difficulty | Done | — |
 | Spawner from level 3 | Missing | #83 |
-| Exit and the next level; 20 levels on 5 maps | Missing | #84 |
+| Exit and the next level; 20 levels | Done — the 5 maps and their themes come with stops and themes | — |
 | Chest rooms and mimics | Missing | #85 |
 | River Water at the exit; early flasks | Missing | #115 |
 | Stops between maps | Missing | #91 |

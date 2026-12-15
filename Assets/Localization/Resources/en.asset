@@ -534,3 +534,11 @@ MonoBehaviour:
     m_Localized: Hard
     m_Metadata:
       m_Items: []
+  - m_Id: 133
+    m_Localized: "Level {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 134
+    m_Localized: Run complete
+    m_Metadata:
+      m_Items: []

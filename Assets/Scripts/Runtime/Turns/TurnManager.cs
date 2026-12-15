@@ -16,6 +16,12 @@ namespace SlimesRevenge
         /// <summary>Always raised when the slime is defeated (before mode-specific handling).</summary>
         public event Action PlayerDefeated;
 
+        /// <summary>The level's exit; null on a board without one (the duel, sims).</summary>
+        public Vector2Int? ExitCell { get; set; }
+
+        /// <summary>Raised after an action that leaves the living slime on <see cref="ExitCell"/>.</summary>
+        public event Action ExitReached;
+
         /// <summary>
         /// Softcore connector: return true if defeat was handled (e.g. revive).
         /// Ignored in Hardcore.
@@ -408,6 +414,18 @@ namespace SlimesRevenge
             }
 
             // Hardcore (default): game over → Main menu.
+            EndScreen().Show();
+        }
+
+        /// <summary>The run is won: input stops and the end screen leads to the main menu.</summary>
+        public void CompleteRun()
+        {
+            IsGameOver = true;
+            EndScreen().Show(titleKey: TextKey.GameRunComplete);
+        }
+
+        private GameOverScreen EndScreen()
+        {
             if (gameOverScreen == null)
             {
                 gameOverScreen = gameObject.GetComponent<GameOverScreen>();
@@ -417,7 +435,7 @@ namespace SlimesRevenge
                 }
             }
 
-            gameOverScreen.Show();
+            return gameOverScreen;
         }
 
         private void DropFallenPrey()
@@ -543,6 +561,10 @@ namespace SlimesRevenge
             if (player != null && !player.IsAlive)
             {
                 HandlePlayerDefeated();
+            }
+            else if (player != null && !IsGameOver && player.Cell == ExitCell)
+            {
+                ExitReached?.Invoke();
             }
 
             return true;

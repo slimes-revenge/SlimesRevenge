@@ -161,7 +161,11 @@ namespace SlimesRevenge
                 var free = new List<Vector2Int>();
                 foreach (var cell in rooms[i].allPositionsWithin)
                 {
-                    free.Add(cell);
+                    // The exit (centre of the last room) stays free.
+                    if (i < rooms.Count - 1 || cell != LevelLayout.CenterOf(rooms[i]))
+                    {
+                        free.Add(cell);
+                    }
                 }
 
                 var count = min + rng.Pick(max - min + 1);

@@ -71,6 +71,9 @@ namespace SlimesRevenge
         private Texture2D cursorTexture;
         private RunConfig activeRun;
         private Substance[] pendingLoadout;
+        private int campaignLevel = 1;
+        private readonly List<Creature> levelCreatures = new List<Creature>();
+        private SpriteRenderer exitMarker;
 
         private void Awake()
         {
@@ -89,7 +92,7 @@ namespace SlimesRevenge
             }
             else
             {
-                BootstrapCampaign();
+                LoadCampaignLevel(1);
             }
 
             cursor = CreateCursor();
@@ -129,6 +132,10 @@ namespace SlimesRevenge
 
             ActionLog.Clear();
             ActionLog.AnnounceRunStarted(activeRun?.Kind ?? RunKind.Campaign);
+            if (activeRun?.Kind == RunKind.Campaign)
+            {
+                ActionLog.AnnounceLevel(campaignLevel);
+            }
 
             if (slime != null)
             {
@@ -148,19 +155,49 @@ namespace SlimesRevenge
             }
         }
 
-        private void BootstrapCampaign()
+        /// <summary>
+        /// Builds campaign level <paramref name="level"/>: a new generated map, its enemies and
+        /// exit. The slime is kept between levels with its body and moves to the entrance.
+        /// </summary>
+        private void LoadCampaignLevel(int level)
         {
-            var layout = LevelGenerator.Generate(1, activeRun.Difficulty, new SystemRng());
+            campaignLevel = level;
+            // A corpse the slime is still digesting goes along inside it; Digesting owns it.
+            var meal = slime != null ? slime.FindStatus<Digesting>()?.Meal : null;
+            foreach (var creature in levelCreatures)
+            {
+                if (creature != null && creature != meal)
+                {
+                    Destroy(creature.gameObject);
+                }
+            }
+
+            if (meal != null)
+            {
+                meal.gameObject.SetActive(false);
+            }
+
+            levelCreatures.Clear();
+
+            var layout = LevelGenerator.Generate(level, activeRun.Difficulty, new SystemRng());
             Map = layout.World;
             EnsureDecorTilemap();
             EnsurePathTilemap();
             var entrance = layout.Entrance;
-            Paint(paintPath: false, entrance);
-            slime = SpawnSlime(entrance);
+            Paint(paintPath: false, entrance, layout.Exit);
+            if (slime == null)
+            {
+                slime = SpawnSlime(entrance);
+            }
+            else
+            {
+                slime.PlaceOn(entrance);
+            }
+
+            PlaceExitMarker(layout.Exit);
 
             // Enemies on the generator's cells, cycling the cast.
             var opponents = CreatureCatalog.Opponents;
-            var spawned = new List<Creature>(layout.EnemyCells.Count);
             for (var i = 0; i < layout.EnemyCells.Count && opponents.Count > 0; i++)
             {
                 var cell = layout.EnemyCells[i];
@@ -172,7 +209,7 @@ namespace SlimesRevenge
 
                 DifficultyRules.ApplyTo(foe, activeRun.Difficulty);
                 CreatureSpriteAnimator.PlayWalk(foe, entrance);
-                spawned.Add(foe);
+                levelCreatures.Add(foe);
             }
 
             if (slime != null)
@@ -185,8 +222,44 @@ namespace SlimesRevenge
             {
                 turnManager.TrySoftcoreContinue = () =>
                     SoftcoreRevive.TryContinue(turnManager, slime, Map);
-                turnManager.Bind(Map, slime, spawned.ToArray());
+                turnManager.Bind(Map, slime, levelCreatures.ToArray());
+                turnManager.ExitCell = layout.Exit;
+                turnManager.ExitReached -= OnExitReached;
+                turnManager.ExitReached += OnExitReached;
             }
+        }
+
+        private void OnExitReached()
+        {
+            if (campaignLevel >= RunConfig.CampaignLevels)
+            {
+                turnManager.CompleteRun();
+                return;
+            }
+
+            LoadCampaignLevel(campaignLevel + 1);
+            FrameCamera();
+            ActionLog.AnnounceLevel(campaignLevel);
+        }
+
+        private void PlaceExitMarker(Vector2Int exit)
+        {
+            if (exitMarker == null)
+            {
+                exitMarker = new GameObject("Exit").AddComponent<SpriteRenderer>();
+                exitMarker.sortingOrder = 4;
+                var texture = new Texture2D(1, 1) { filterMode = FilterMode.Point };
+                texture.SetPixel(0, 0, new Color(0.25f, 0.6f, 1f, 0.6f));
+                texture.Apply();
+                exitMarker.sprite = Sprite.Create(
+                    texture,
+                    new Rect(0f, 0f, 1f, 1f),
+                    new Vector2(0.5f, 0.5f),
+                    1f
+                );
+            }
+
+            exitMarker.transform.position = new Vector3(exit.x + 0.5f, exit.y + 0.5f, -0.1f);
         }
 
         private void BootstrapDuel(RunConfig run)

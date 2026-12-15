@@ -119,6 +119,11 @@ namespace SlimesRevenge.Tests
             var (min, max) = LevelGenerator.EnemiesPerRoom(level, difficulty);
             var vision = DifficultyRules.EnemyVision(difficulty);
             CollectionAssert.AllItemsAreUnique(layout.EnemyCells, $"{label}: two on one cell");
+            CollectionAssert.DoesNotContain(
+                layout.EnemyCells,
+                layout.Exit,
+                $"{label}: on the exit"
+            );
             for (var i = 0; i < layout.Rooms.Count; i++)
             {
                 var room = layout.Rooms[i];
