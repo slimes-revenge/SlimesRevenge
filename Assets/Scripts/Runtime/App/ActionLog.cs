@@ -440,7 +440,7 @@ namespace SlimesRevenge
         }
 
         /// <summary>
-        /// Run banner: duel is mode-agnostic; campaign includes Hardcore/Softcore.
+        /// Run banner: duel is mode-agnostic; campaign includes Softcore / Iron Man.
         /// </summary>
         public static void AnnounceRunStarted(RunKind kind = RunKind.Campaign)
         {
@@ -453,7 +453,7 @@ namespace SlimesRevenge
                 var modeKey =
                     GameSettings.Mode == GameMode.Softcore
                         ? TextKey.ModeSoftcore
-                        : TextKey.ModeHardcore;
+                        : TextKey.ModeIronMan;
                 Begin(
                     ActionLogLine.BannerKey(
                         TextKey.LogCampaignStarted,

@@ -147,7 +147,7 @@ namespace SlimesRevenge
                     font,
                     I18n.GetOr(key, fallback),
                     new Vector2(0f, 30f - 60f * i),
-                    () => StartCampaign(difficulty)
+                    () => ShowMode(difficulty)
                 );
             }
 
@@ -160,9 +160,43 @@ namespace SlimesRevenge
             );
         }
 
-        private void StartCampaign(Difficulty difficulty)
+        /// <summary>Softcore (the default, revive) or Iron Man (a defeat ends the run).</summary>
+        private void ShowMode(Difficulty difficulty)
         {
-            RunConfig.SetCampaign(difficulty);
+            ClearContent();
+            MenuUi.AddFloatingLabel(
+                host,
+                font,
+                I18n.GetOr(TextKey.MenuMode, "Mode"),
+                26,
+                new Vector2(0f, 90f)
+            );
+            MenuUi.AddFloatingButton(
+                host,
+                font,
+                I18n.GetOr(TextKey.ModeSoftcore, "Softcore"),
+                new Vector2(0f, 30f),
+                () => StartCampaign(difficulty, GameMode.Softcore)
+            );
+            MenuUi.AddFloatingButton(
+                host,
+                font,
+                I18n.GetOr(TextKey.ModeIronMan, "Iron Man"),
+                new Vector2(0f, -30f),
+                () => StartCampaign(difficulty, GameMode.IronMan)
+            );
+            MenuUi.AddFloatingButton(
+                host,
+                font,
+                I18n.Get(TextKey.UiBack),
+                new Vector2(0f, FooterY),
+                ShowDifficulty
+            );
+        }
+
+        private void StartCampaign(Difficulty difficulty, GameMode mode)
+        {
+            RunConfig.SetCampaign(difficulty, mode);
             AppNavigation.GoToGame();
         }
 

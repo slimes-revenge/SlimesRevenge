@@ -34,7 +34,7 @@ namespace SlimesRevenge
 
         /// <summary>
         /// Softcore connector: return true if defeat was handled (e.g. revive).
-        /// Ignored in Hardcore.
+        /// Ignored in Iron Man.
         /// </summary>
         public Func<bool> TrySoftcoreContinue { get; set; }
 
@@ -439,7 +439,7 @@ namespace SlimesRevenge
                 return;
             }
 
-            // Hardcore (default): game over → Main menu.
+            // Iron Man (or no revive available): game over → Main menu.
             EndScreen().Show();
         }
 

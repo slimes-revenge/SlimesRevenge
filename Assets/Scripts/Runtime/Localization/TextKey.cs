@@ -18,6 +18,7 @@ namespace SlimesRevenge
         public const string DifficultyHard = "difficulty.hard";
         public const string LogLevel = "log.level";
         public const string GameRunComplete = "game.run_complete";
+        public const string MenuMode = "menu.mode";
         public const string SubstanceWater = "substance.water";
         public const string SubstanceOil = "substance.oil";
         public const string SubstancePoison = "substance.poison";
@@ -84,7 +85,7 @@ namespace SlimesRevenge
         public const string LogCampaignStarted = "log.campaign_started";
         public const string LogCollapse = "log.collapse";
         public const string LogExpand = "log.expand";
-        public const string ModeHardcore = "mode.hardcore";
+        public const string ModeIronMan = "mode.iron_man";
         public const string ModeSoftcore = "mode.softcore";
         public const string StatusTimer = "status.timer";
         public const string StatusForever = "status.forever";
@@ -182,6 +183,7 @@ namespace SlimesRevenge
             DifficultyHard,
             LogLevel,
             GameRunComplete,
+            MenuMode,
             SubstanceWater,
             SubstanceOil,
             SubstancePoison,
@@ -248,7 +250,7 @@ namespace SlimesRevenge
             LogCampaignStarted,
             LogCollapse,
             LogExpand,
-            ModeHardcore,
+            ModeIronMan,
             ModeSoftcore,
             StatusTimer,
             StatusForever,
