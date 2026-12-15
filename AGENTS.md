@@ -107,7 +107,7 @@ The **agent shell is not a place to own the editor**. Starting `Unity &` there d
 ```bash
 ./scripts/play.sh              # Splash → Main menu
 ./scripts/play.sh --duel       # Game duel (Bat, default water loadout)
-./scripts/play.sh --campaign   # Game campaign (10×10, full cast)
+./scripts/play.sh --campaign   # Game campaign (generated level 1, Normal)
 ./scripts/stop.sh              # quit this project's Unity Editor (finds by -projectPath; no PID file)
 ```
 
@@ -123,7 +123,7 @@ The **agent shell is not a place to own the editor**. Starting `Unity &` there d
 | `0` | Stopped (or already not running) — stdout `STOPPED: …` |
 | non-zero | Still running after TERM/KILL — stdout/stderr `FAIL: …` |
 
-- Ready markers (written by the game/editor, consumed only by `play.sh`): `[PlayReady] Splash`, `[PlayReady] Duel 15x5`, `[PlayReady] Campaign 10x10`.
+- Ready markers (written by the game/editor, consumed only by `play.sh`): `[PlayReady] Splash`, `[PlayReady] Duel 15x5`, `[PlayReady] Campaign <width>x<height>` (the generated level's size).
 - `play.sh` stops any prior editor for this project, clears `Temp/__Backupscenes` + `Assets/_Recovery`, then launches.
 - Optional: `PLAY_READY_MAX_SEC` (default `300`), `UNITY_EDITOR`.
 - `RunConfig` for `--duel` / `--campaign` survives play-mode domain reload via Editor `SessionState` (`RunConfigPlayModeBridge`) — **no disk files**.

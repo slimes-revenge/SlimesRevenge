@@ -125,10 +125,31 @@ namespace SlimesRevenge.Tests
 
             for (var i = 1; i < rooms.Count; i++)
             {
+                var previous = rooms[i - 1];
                 Assert.AreEqual(
                     LevelGenerator.CorridorLength,
-                    rooms[i].x - rooms[i - 1].xMax,
+                    rooms[i].x - previous.xMax,
                     $"{label}: gap between rooms {i - 1} and {i}"
+                );
+
+                // The gap holds one straight corridor, one cell wide, on a row both rooms have.
+                var corridorRows = Enumerable
+                    .Range(0, world.Height)
+                    .Where(y => world.IsTerrainWalkable(new Vector2Int(previous.xMax, y)))
+                    .ToList();
+                Assert.AreEqual(1, corridorRows.Count, $"{label}: corridor {i} width");
+                var row = corridorRows[0];
+                Assert.IsTrue(
+                    world.IsTerrainWalkable(new Vector2Int(previous.xMax + 1, row)),
+                    $"{label}: corridor {i} is broken"
+                );
+                Assert.IsTrue(
+                    row >= previous.y && row < previous.yMax,
+                    $"{label}: corridor {i} misses room {i - 1}"
+                );
+                Assert.IsTrue(
+                    row >= rooms[i].y && row < rooms[i].yMax,
+                    $"{label}: corridor {i} misses room {i}"
                 );
             }
 
