@@ -108,7 +108,7 @@ End()   // обычно в finally
 
 ### 6. Скролл и UI
 
-`ActionLogView` **дописывает** новые headline/detail строки; полный rebuild только при смене `ActionLog.Generation` (Clear / trim кольца / discard пустой группы).
+`ActionLogView` **дописывает** новые headline/detail строки; полный rebuild только при смене `ActionLog.Generation` (Clear / discard пустой группы). Обрезка кольца сверх `ActionLog.Capacity` полный rebuild не вызывает: `ActionLog.TrimmedTotal` растёт, и вид удаляет только строки выброшенных записей (свой список строк на каждую запись). Высота строки считается `LayoutRebuilder.ForceRebuildLayoutImmediate` по одной строке, не `Canvas.ForceUpdateCanvases` по всему холсту.
 
 Скролл прыгает вниз только если контент не переполнен **или** `verticalNormalizedPosition` уже у низа (≤ 0.01).
 
