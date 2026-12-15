@@ -236,5 +236,6 @@ AI fear/hate (моб↔моб) и personality к слайму: [behavior.md](beh
 - Карточка статуса: `StatusCard` (описание + таймер).
 - Удар/лужа в action log: gains только если `AddStatus` принял эффект; клик → та же карточка.
 - Иконки: `IconCatalog` / `Assets/Resources/Icons/status_*.png`.
+- Имя статуса (`status.*` в таблицах en/ru) стоит в строке «{0} получает {1}» / «{0} gains {1}», поэтому оно — существительное: «Горение», «Намокание», «Отравление», не «Подожжён». Статус не называется так же, как жидкость, которая его вешает: Яд → «Отравление», Кислота → «Разъедание» (en: Poisoning, Corrosion). Проверка: `StatusNamesTests`.
 
 Архитектура попапов: [Architecture/popup-cards.md](Architecture/popup-cards.md). Лог: [Architecture/action-log.md](Architecture/action-log.md).

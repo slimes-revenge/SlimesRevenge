@@ -43,11 +43,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7
-    m_Localized: Яд
+    m_Localized: Отравление
     m_Metadata:
       m_Items: []
   - m_Id: 8
-    m_Localized: Кислота
+    m_Localized: Разъедание
     m_Metadata:
       m_Items: []
   - m_Id: 9
@@ -55,11 +55,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10
-    m_Localized: Подожжён
+    m_Localized: Горение
     m_Metadata:
       m_Items: []
   - m_Id: 11
-    m_Localized: Промокший
+    m_Localized: Намокание
     m_Metadata:
       m_Items: []
   - m_Id: 13
@@ -79,15 +79,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 17
-    m_Localized: Огнеупорен
+    m_Localized: Огнеупорность
     m_Metadata:
       m_Items: []
   - m_Id: 18
-    m_Localized: Огнеопасен
+    m_Localized: Горючесть
     m_Metadata:
       m_Items: []
   - m_Id: 19
-    m_Localized: Ответ
+    m_Localized: Ответный удар
     m_Metadata:
       m_Items: []
   - m_Id: 20
@@ -103,27 +103,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 23
-    m_Localized: Ядовитый
+    m_Localized: Ядовитость
     m_Metadata:
       m_Items: []
   - m_Id: 24
-    m_Localized: Не любит крыс
+    m_Localized: Неприязнь к крысам
     m_Metadata:
       m_Items: []
   - m_Id: 25
-    m_Localized: Не любит кошек
+    m_Localized: Неприязнь к кошкам
     m_Metadata:
       m_Items: []
   - m_Id: 27
-    m_Localized: Боится котов
+    m_Localized: Страх кошек
     m_Metadata:
       m_Items: []
   - m_Id: 28
-    m_Localized: Боится собак
+    m_Localized: Страх собак
     m_Metadata:
       m_Items: []
   - m_Id: 29
-    m_Localized: Боится воды
+    m_Localized: Боязнь воды
     m_Metadata:
       m_Items: []
   - m_Id: 30
@@ -179,11 +179,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 43
-    m_Localized: Каждый ход получает урон огнём. Удваивается при Огнеопасности. Тушится промоканием.
+    m_Localized: Каждый ход получает урон огнём. Удваивается при Горючести. Тушится намоканием.
     m_Metadata:
       m_Items: []
   - m_Id: 44
-    m_Localized: Промокший. Гасит горение при контакте. Смывается кислотой.
+    m_Localized: Мокрое тело. Гасит горение при контакте. Смывается кислотой.
     m_Metadata:
       m_Items: []
   - m_Id: 45

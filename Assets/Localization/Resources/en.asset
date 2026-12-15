@@ -43,11 +43,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7
-    m_Localized: Poison
+    m_Localized: Poisoning
     m_Metadata:
       m_Items: []
   - m_Id: 8
-    m_Localized: Acid
+    m_Localized: Corrosion
     m_Metadata:
       m_Items: []
   - m_Id: 9
