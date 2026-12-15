@@ -4,7 +4,7 @@ How the slime's sprite follows what its body is made of.
 
 ## Entry points
 
-- `SlimeAppearance.FromVolume(Volume)` picks a `SlimeLook` for a volume.
+- `SlimeAppearance.FromVolume(Volume)` picks a `SlimeLook` for a volume. It runs every frame, so it allocates nothing (counts on the stack; `FromVolume_RunEveryFrame_AllocatesNothing`).
 - `Slime.ApplyAppearance()` runs in `Awake` and every `LateUpdate`; it redraws only when the look changed or `Slime.Face(cell)` turned the slime (it resets `appearanceStarted`).
 - `SlimeSprites.Walk(sheetMember, facing)` slices the walk frames for one facing out of a slime sheet.
 

@@ -12,7 +12,7 @@ if [[ ! -x "$UNITY" ]]; then
 fi
 
 if [[ -z "$TARGET" ]]; then
-    echo "Usage: $0 Android|iOS|OSX" >&2
+    echo "Usage: $0 Android|iOS|iOSSimulator|OSX" >&2
   exit 1
 fi
 
@@ -25,12 +25,16 @@ case "$TARGET" in
     METHOD="SlimesRevenge.Editor.MobileBuilder.BuildIOS"
     BUILD_TARGET="iOS"
     ;;
+  iOSSimulator)
+    METHOD="SlimesRevenge.Editor.MobileBuilder.BuildIOSSimulator"
+    BUILD_TARGET="iOS"
+    ;;
   OSX|macOS|Mac)
     METHOD="SlimesRevenge.Editor.MobileBuilder.BuildOSX"
     BUILD_TARGET="StandaloneOSX"
     ;;
   *)
-    echo "Unknown target: $TARGET (expected Android, iOS, or OSX)" >&2
+    echo "Unknown target: $TARGET (expected Android, iOS, iOSSimulator, or OSX)" >&2
     exit 1
     ;;
 esac

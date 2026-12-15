@@ -60,7 +60,7 @@ namespace SlimesRevenge
                 return CardUi.Safe(TextKey.StatusForever, "Forever");
             }
 
-            return CardUi.SafeFormat(TextKey.StatusTimer, "{0} turns", remaining);
+            return CardUi.SafeFormat(TextKey.StatusTimer, "Turns left: {0}", remaining);
         }
     }
 }
