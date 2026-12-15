@@ -6,13 +6,21 @@ namespace SlimesRevenge
     /// <summary>A generated level: its world, the rooms in path order, entrance and exit.</summary>
     public sealed class LevelLayout
     {
-        public LevelLayout(World world, IReadOnlyList<RectInt> rooms)
+        public LevelLayout(
+            World world,
+            IReadOnlyList<RectInt> rooms,
+            IReadOnlyList<Vector2Int> enemyCells
+        )
         {
             World = world;
             Rooms = rooms;
+            EnemyCells = enemyCells;
         }
 
         public World World { get; }
+
+        /// <summary>Where enemies start: none in the entrance room, a per-room count elsewhere.</summary>
+        public IReadOnlyList<Vector2Int> EnemyCells { get; }
 
         /// <summary>Room interiors (walkable), from the entrance room to the exit room.</summary>
         public IReadOnlyList<RectInt> Rooms { get; }
@@ -57,6 +65,21 @@ namespace SlimesRevenge
             max = Mathf.Min(cap, max + (Mathf.Max(1, level) - 1) / LevelsPerSideStep);
             min = Mathf.Max(min, 2 * DifficultyRules.EnemyVision(difficulty) + 1);
             return (min, Mathf.Max(min, max));
+        }
+
+        /// <summary>
+        /// Enemies per room (docs/design/level-generator.md#size): levels 1–4 Easy 1, Normal 1–2,
+        /// Hard 1–2; from level 5 Easy 1–2, Normal 1–3, Hard 2–3.
+        /// </summary>
+        public static (int Min, int Max) EnemiesPerRoom(int level, Difficulty difficulty)
+        {
+            var early = level < 5;
+            return difficulty switch
+            {
+                Difficulty.Easy => early ? (1, 1) : (1, 2),
+                Difficulty.Hard => early ? (1, 2) : (2, 3),
+                _ => early ? (1, 2) : (1, 3),
+            };
         }
 
         public static LevelLayout Generate(int level, Difficulty difficulty, IRng rng)
@@ -121,7 +144,36 @@ namespace SlimesRevenge
                 world.SetTerrain(cell, TerrainType.Grass);
             }
 
-            return new LevelLayout(world, rooms);
+            return new LevelLayout(world, rooms, PlaceEnemies(rooms, level, difficulty, rng));
+        }
+
+        private static List<Vector2Int> PlaceEnemies(
+            List<RectInt> rooms,
+            int level,
+            Difficulty difficulty,
+            IRng rng
+        )
+        {
+            var (min, max) = EnemiesPerRoom(level, difficulty);
+            var cells = new List<Vector2Int>();
+            for (var i = 1; i < rooms.Count; i++)
+            {
+                var free = new List<Vector2Int>();
+                foreach (var cell in rooms[i].allPositionsWithin)
+                {
+                    free.Add(cell);
+                }
+
+                var count = min + rng.Pick(max - min + 1);
+                for (var n = 0; n < count; n++)
+                {
+                    var pick = rng.Pick(free.Count);
+                    cells.Add(free[pick]);
+                    free.RemoveAt(pick);
+                }
+            }
+
+            return cells;
         }
     }
 }

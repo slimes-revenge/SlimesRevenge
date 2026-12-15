@@ -4,8 +4,8 @@ How a campaign level is built in code. The design spec is [design/level-generato
 
 ## Entry points
 
-- `LevelGenerator.Generate(level, difficulty, rng)` returns a `LevelLayout`: the `World`, the room interiors in path order (`Rooms`), `Entrance` (centre of the first room) and `Exit` (centre of the last).
-- `WorldView.BootstrapCampaign` builds level 1 at the run's difficulty with a fresh `SystemRng`. The slime starts at the entrance; until enemies per room arrive (#82), one enemy stands in the centre of every room after the first, cycling `CreatureCatalog.Opponents`.
+- `LevelGenerator.Generate(level, difficulty, rng)` returns a `LevelLayout`: the `World`, the room interiors in path order (`Rooms`), `Entrance` (centre of the first room), `Exit` (centre of the last) and `EnemyCells`.
+- `WorldView.BootstrapCampaign` builds level 1 at the run's difficulty with a fresh `SystemRng`. The slime starts at the entrance; an enemy stands on every cell of `EnemyCells`, cycling `CreatureCatalog.Opponents`.
 - The same seed (`new SystemRng(seed)`) gives the same level.
 
 ## Shape
@@ -15,6 +15,12 @@ How a campaign level is built in code. The design spec is [design/level-generato
 - Room count: `LevelGenerator.RoomCount` = 4 + ⌈level / 2⌉.
 - Room side: `LevelGenerator.RoomSide` — the base range per difficulty (Easy 5–7, Normal 6–8, Hard 7–9), the upper bound +1 every 3 levels up to 11 (Hard 13), and the lower bound raised to 2 × enemy vision + 1 (`DifficultyRules.EnemyVision`), so every room has a corner out of an enemy's sight. With vision 3 / 4 that lifts Normal to 7 and Hard to 9.
 - Width and height of a room are drawn separately from that range.
+
+## Enemies
+
+- No enemy in the entrance room. Every other room gets a count from `LevelGenerator.EnemiesPerRoom`: levels 1–4 Easy 1, Normal 1–2, Hard 1–2; from level 5 Easy 1–2, Normal 1–3, Hard 2–3. Each stands alone on a random free cell of its room.
+- Enemies are drawn after the rooms, so a seed's layout does not depend on them.
+- The entrance room is at least as wide as 2 × vision + 1 and a corridor separates it from the next room, so no enemy starts within sight of the slime.
 
 ## Drawing
 
